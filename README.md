@@ -39,44 +39,6 @@
 
 ---
 
-## Local Development Quickstart
-
-1. **Create and activate a virtual environment**, then install dependencies:
-
-```bash
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS / Linux:      source .venv/bin/activate
-
-# Standard web app runtime:
-pip install -r requirements.txt
-
-# Or install full PyTorch AI training/inference + pytest suite:
-pip install -r requirements-ai.txt
-```
-
-2. *(Optional)* Copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-3. **Run the FastAPI server**:
-
-```bash
-python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
-```
-
-4. Open `http://127.0.0.1:8000` in your browser and register at `http://127.0.0.1:8000/pages/register.html`.
-
-5. **Run the test suite**:
-
-```bash
-python -m pytest -v
-```
-
----
-
 ## Project Structure
 
 ```text
