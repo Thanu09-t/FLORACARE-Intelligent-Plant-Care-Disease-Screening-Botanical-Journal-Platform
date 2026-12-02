@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" fill="none" role="img" aria-labelledby="hero-plate-title hero-plate-desc">
+  <title id="hero-plate-title">Botanical Herbarium Specimen Plate — Ficus and Olive Study</title>
+  <desc id="hero-plate-desc">Archival fine-line botanical illustration on warm cream paper with terracotta and sage calibration rules.</desc>
+
+  <!-- Archival paper mat -->
+  <rect width="720" height="540" fill="#F7F5ED"/>
+  <rect x="20" y="20" width="680" height="500" rx="4" fill="#FFFDF7" stroke="#DCE6D8" stroke-width="1.25"/>
+  <rect x="34" y="34" width="652" height="472" rx="2" stroke="#A8B9A0" stroke-width="0.85" stroke-dasharray="3 4"/>
+
+  <!-- Soft geometric sunlight planes (flat architectural tones, no gradients) -->
+  <rect x="34" y="34" width="236" height="472" fill="#DCE6D8" fill-opacity="0.28"/>
+  <circle cx="490" cy="210" r="134" fill="#DCE6D8" fill-opacity="0.34"/>
+  <circle cx="490" cy="210" r="96" stroke="#A8B9A0" stroke-width="0.9"/>
+
+  <!-- Botanical calibration grid ticks -->
+  <line x1="60" y1="80" x2="660" y2="80" stroke="#DCE6D8" stroke-width="1"/>
+  <line x1="60" y1="454" x2="660" y2="454" stroke="#DCE6D8" stroke-width="1"/>
+  <line x1="270" y1="54" x2="270" y2="486" stroke="#DCE6D8" stroke-width="1"/>
+
+  <!-- Terracotta stoneware vessel (architectural cross-section) -->
+  <path d="M402 366H578L560 444C558.5 450.2 553 454 546.5 454H433.5C427 454 421.5 450.2 420 444L402 366Z" fill="#C47F62" fill-opacity="0.16" stroke="#C47F62" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="394" y="352" width="192" height="14" rx="3" fill="#FFFDF7" stroke="#C47F62" stroke-width="1.6"/>
+  <line x1="422" y1="392" x2="558" y2="392" stroke="#C47F62" stroke-width="0.9" stroke-opacity="0.55"/>
+
+  <!-- Primary Botanical Specimen Stem -->
+  <path d="M490 352C490 302 486 248 486 196C486 150 494 114 504 88" stroke="#183D32" stroke-width="2" stroke-linecap="round"/>
+  <path d="M487 282C452 254 410 232 366 218" stroke="#183D32" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M488 232C522 204 562 184 602 172" stroke="#183D32" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M489 170C456 144 426 122 400 98" stroke="#183D32" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Left Lower Leaf -->
+  <path d="M366 218C326 206 286 216 266 244C294 266 336 268 370 242C374 235 372 224 366 218Z" fill="#183D32" fill-opacity="0.1" stroke="#183D32" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M366 222C334 232 302 238 274 244" stroke="#183D32" stroke-width="1"/>
+  <path d="M332 230L314 218M312 235L296 225M340 230L326 246M316 236L304 250" stroke="#183D32" stroke-width="0.85" stroke-linecap="round"/>
+
+  <!-- Right Middle Leaf -->
+  <path d="M602 172C636 154 668 164 680 192C654 214 614 214 590 192C588 184 594 176 602 172Z" fill="#A8B9A0" fill-opacity="0.28" stroke="#183D32" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M598 178C626 184 652 188 672 191" stroke="#183D32" stroke-width="1"/>
+  <path d="M622 182L634 169M644 185L654 174M624 184L632 199M646 187L652 199" stroke="#183D32" stroke-width="0.85" stroke-linecap="round"/>
+
+  <!-- Upper Left Leaf -->
+  <path d="M400 98C372 78 336 82 322 106C342 128 378 130 404 112C406 106 404 101 400 98Z" fill="#183D32" fill-opacity="0.08" stroke="#183D32" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M400 102C374 104 348 106 328 106" stroke="#183D32" stroke-width="0.95"/>
+
+  <!-- Crown Leaf -->
+  <path d="M504 88C502 62 522 44 544 46C548 68 534 92 508 98C505 95 504 91 504 88Z" fill="#183D32" fill-opacity="0.14" stroke="#183D32" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M506 90C518 76 530 62 541 49" stroke="#183D32" stroke-width="0.95"/>
+
+  <!-- Secondary Botanical Sprig -->
+  <path d="M466 352C454 324 446 296 446 268" stroke="#102D25" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M446 268C430 250 426 226 442 212C458 224 462 248 446 268Z" fill="#A8B9A0" fill-opacity="0.24" stroke="#102D25" stroke-width="1.35" stroke-linejoin="round"/>
+
+  <!-- Measurement & Specimen Annotation Lines -->
+  <line x1="88" y1="126" x2="178" y2="126" stroke="#183D32" stroke-width="1.2"/>
+  <circle cx="88" cy="126" r="3" fill="#C47F62"/>
+  <rect x="88" y="148" width="136" height="1" fill="#A8B9A0"/>
+  <rect x="88" y="164" width="102" height="1" fill="#A8B9A0"/>
+
+  <!-- Scale bar bottom left -->
+  <line x1="88" y1="428" x2="188" y2="428" stroke="#183D32" stroke-width="1.2"/>
+  <line x1="88" y1="422" x2="88" y2="434" stroke="#183D32" stroke-width="1.2"/>
+  <line x1="138" y1="424" x2="138" y2="432" stroke="#183D32" stroke-width="1"/>
+  <line x1="188" y1="422" x2="188" y2="434" stroke="#183D32" stroke-width="1.2"/>
+  <text x="88" y="414" fill="#28332D" font-family="Georgia, serif" font-size="13" letter-spacing="0.08em">PLATE I · BOTANICAL STUDY</text>
+  <text x="88" y="446" fill="#28332D" fill-opacity="0.68" font-family="system-ui, sans-serif" font-size="10" letter-spacing="0.12em">SCALE 1:4 · SPECIMEN ARCHIVE</text>
+</svg>

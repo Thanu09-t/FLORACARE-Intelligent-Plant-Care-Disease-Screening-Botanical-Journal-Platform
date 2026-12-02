@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile &amp; Preferences — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#home">Home</a></li>
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link is-active" href="./profile.html">Profile</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--primary btn--sm" href="./dashboard.html">Dashboard</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="../index.html#home">Home</a></li>
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./profile.html">Profile</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./dashboard.html">Dashboard</a><span>/</span><span>Profile</span>
+        </nav>
+        <span class="eyebrow">Member Settings</span>
+        <h1 class="section-title">Botanical Profile &amp; Preferences</h1>
+        <p class="lead" style="max-width: 640px;">
+          Update your profile photograph, location, gardening experience, preferred language, and
+          care notification channels.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container container--narrow stack stack--lg">
+        <!-- Profile Photograph Uploader -->
+        <div class="specimen-panel stack">
+          <h2 class="card-title">Profile Photograph</h2>
+          <div class="avatar-uploader">
+            <div class="avatar-preview" id="profile-avatar-preview">FC</div>
+            <div class="stack stack--sm">
+              <p class="text-sm">JPEG, PNG, or WebP up to 5 MB. Automatically cropped and EXIF-stripped.</p>
+              <input id="avatar-file-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" />
+              <div class="cluster">
+                <button type="button" class="btn btn--primary btn--sm" id="avatar-choose-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Upload Photo</span>
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" id="avatar-remove-btn" disabled>
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Remove Photo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account & Notification Preferences -->
+        <div class="specimen-panel stack">
+          <h2 class="card-title">Account &amp; Botanical Details</h2>
+          <div id="profile-alert" class="form-alert" role="alert" hidden></div>
+
+          <form id="profile-form" class="form-stack" novalidate>
+            <div class="grid grid--2">
+              <div class="form-group" data-field="full_name">
+                <label class="form-label" for="profile-name">Full Name</label>
+                <input id="profile-name" class="form-input" type="text" required />
+                <span class="form-feedback" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group" data-field="email">
+                <label class="form-label" for="profile-email">Email Address</label>
+                <input id="profile-email" class="form-input" type="email" required />
+                <span class="form-feedback" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="grid grid--2">
+              <div class="form-group">
+                <label class="form-label" for="profile-location">Location / Climate City</label>
+                <input id="profile-location" class="form-input" type="text" placeholder="e.g. Pune, IN" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="profile-timezone">Local Timezone (IANA)</label>
+                <select id="profile-timezone" class="form-select">
+                  <option value="UTC">UTC</option>
+                  <option value="Asia/Kolkata">Asia/Kolkata</option>
+                  <option value="America/New_York">America/New_York</option>
+                  <option value="America/Los_Angeles">America/Los_Angeles</option>
+                  <option value="Europe/London">Europe/London</option>
+                  <option value="Europe/Berlin">Europe/Berlin</option>
+                  <option value="Australia/Sydney">Australia/Sydney</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid--2">
+              <div class="form-group">
+                <label class="form-label" for="profile-experience">Gardening Experience</label>
+                <select id="profile-experience" class="form-select">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                  <option value="horticulturist">Horticulturist</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="profile-language">Preferred Language</label>
+                <select id="profile-language" class="form-select">
+                  <option value="en">English (EN)</option>
+                  <option value="hi">Hindi (HI)</option>
+                  <option value="es">Spanish (ES)</option>
+                  <option value="fr">French (FR)</option>
+                  <option value="de">German (DE)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stack stack--sm">
+              <span class="form-label">Notification Preferences</span>
+              <div class="preference-grid">
+                <label class="preference-item" for="pref-browser">
+                  <div>
+                    <strong class="text-sm">Browser Notifications</strong>
+                    <div class="caption">Real-time desktop &amp; mobile web alerts</div>
+                  </div>
+                  <input id="pref-browser" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="pref-push">
+                  <div>
+                    <strong class="text-sm">Optional Web Push</strong>
+                    <div class="caption">Service worker push channel when enabled</div>
+                  </div>
+                  <input id="pref-push" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="pref-email">
+                  <div>
+                    <strong class="text-sm">Email Digests</strong>
+                    <div class="caption">Weekly botanical care summaries</div>
+                  </div>
+                  <input id="pref-email" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="pref-care">
+                  <div>
+                    <strong class="text-sm">Care Reminders</strong>
+                    <div class="caption">Watering, misting, and feeding nudges</div>
+                  </div>
+                  <input id="pref-care" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="pref-weather">
+                  <div>
+                    <strong class="text-sm">Weather Alerts</strong>
+                    <div class="caption">Frost, heatwave, and rain adjustments</div>
+                  </div>
+                  <input id="pref-weather" type="checkbox" />
+                </label>
+              </div>
+            </div>
+
+            <div class="cluster">
+              <button type="submit" class="btn btn--primary btn--lg" id="profile-save-btn">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span class="btn__label">Save Changes</span>
+              </button>
+              <a class="btn btn--secondary" href="./dashboard.html">Back to Dashboard</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Protected Profile Settings</span>
+        <div class="cluster">
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="../index.html">Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

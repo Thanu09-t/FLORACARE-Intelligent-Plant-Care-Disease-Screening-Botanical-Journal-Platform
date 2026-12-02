@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#home">Home</a></li>
+          <li><a class="nav-link" href="../index.html#features">Features</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm" href="./login.html">Login</a>
+        <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="../index.html#home">Home</a></li>
+            <li><a class="mobile-drawer__link" href="../index.html#features">Features</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-library.html">Plant Library</a></li>
+            <li><a class="mobile-drawer__link" href="./community.html">Community</a></li>
+          </ul>
+        </nav>
+        <div class="cluster">
+          <a class="btn btn--secondary btn--sm" href="./login.html">Login</a>
+          <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Home</a><span>/</span><span>Contact</span>
+        </nav>
+        <span class="eyebrow">Community &amp; Project Team</span>
+        <h1 class="display-title">Contact FLORACARE</h1>
+        <p class="lead" style="max-width: 660px;">
+          Questions about caring for your plants, requests for new Plant Library species, or community feedback? Send us a note below.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container container--narrow">
+        <div class="specimen-panel stack">
+          <h2 class="subsection-title">Send a Message</h2>
+          <form id="contact-form" class="form-stack" novalidate>
+            <div class="form-group" data-field="name">
+              <label class="form-label" for="contact-name">Your Name</label>
+              <input id="contact-name" class="form-input" type="text" placeholder="e.g. Aarav Patel" />
+              <span class="form-feedback" aria-live="polite"></span>
+            </div>
+            <div class="form-group" data-field="email">
+              <label class="form-label" for="contact-email">Email Address</label>
+              <input id="contact-email" class="form-input" type="email" placeholder="you@example.com" />
+              <span class="form-feedback" aria-live="polite"></span>
+            </div>
+            <div class="form-group" data-field="message">
+              <label class="form-label" for="contact-message">Message or Plant Species Request</label>
+              <textarea id="contact-message" class="form-textarea" placeholder="Share suggestions for species coverage, care guides, or feedback..."></textarea>
+              <span class="form-feedback" aria-live="polite"></span>
+            </div>
+            <div class="cluster">
+              <button type="submit" class="btn btn--primary" id="contact-submit-btn">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span class="btn__label">Send Message</span>
+              </button>
+              <a class="btn btn--ghost" href="../index.html">Back to Home</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Contact Page</span>
+        <div class="cluster">
+          <a class="footer-link" href="../index.html">Home</a>
+          <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+          <a class="footer-link" href="./terms.html">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

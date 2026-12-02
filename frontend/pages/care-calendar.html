@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Care Calendar &amp; Reminders — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link is-active" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./profile.html">Profile</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./my-garden.html">My Garden</a>
+        <a class="btn btn--primary btn--sm" href="./dashboard.html">Dashboard</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./care-calendar.html">Care Calendar</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./profile.html">Profile</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="section-header section-header--split" style="margin-bottom: 0;">
+          <div class="stack stack--sm">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="./dashboard.html">Dashboard</a><span>/</span><span>Care Calendar</span>
+            </nav>
+            <span class="eyebrow">Smart Care Schedule</span>
+            <h1 class="display-title">Care Calendar &amp; Reminders</h1>
+            <p class="lead" style="max-width: 640px;">
+              Plan watering, fertilizing, pruning, repotting, soil, pest, leaf, sunlight, seasonal,
+              and custom activities across daily, weekly, and monthly views.
+            </p>
+          </div>
+          <div class="cluster">
+            <button type="button" class="btn btn--secondary" id="cal-check-now-btn">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Run Due Check</span>
+            </button>
+            <button type="button" class="btn btn--primary" id="open-create-reminder-btn">
+              New Reminder
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="care-calendar-workspace" class="section">
+      <div class="container stack stack--lg">
+        <!-- Task Bucket Summary Pills -->
+        <div class="bucket-strip" aria-label="Reminder buckets">
+          <button type="button" class="bucket-card bucket-card--overdue" data-bucket-filter="overdue">
+            <div class="stack stack--sm">
+              <span class="caption">Overdue Tasks</span>
+              <strong class="text-sm">Needs prompt attention</strong>
+            </div>
+            <span class="bucket-card__count" id="bucket-count-overdue">0</span>
+          </button>
+
+          <button type="button" class="bucket-card" data-bucket-filter="today">
+            <div class="stack stack--sm">
+              <span class="caption">Today's Tasks</span>
+              <strong class="text-sm">Scheduled today</strong>
+            </div>
+            <span class="bucket-card__count" id="bucket-count-today">0</span>
+          </button>
+
+          <button type="button" class="bucket-card" data-bucket-filter="upcoming">
+            <div class="stack stack--sm">
+              <span class="caption">Upcoming Tasks</span>
+              <strong class="text-sm">Future calendar</strong>
+            </div>
+            <span class="bucket-card__count" id="bucket-count-upcoming">0</span>
+          </button>
+
+          <button type="button" class="bucket-card" data-bucket-filter="completed">
+            <div class="stack stack--sm">
+              <span class="caption">Completed Tasks</span>
+              <strong class="text-sm">Logged care history</strong>
+            </div>
+            <span class="bucket-card__count" id="bucket-count-completed">0</span>
+          </button>
+        </div>
+
+        <!-- Daily / Weekly / Monthly Calendar Controls -->
+        <div class="cal-controls">
+          <div class="cluster">
+            <div class="tab-group" role="tablist" aria-label="Calendar view mode">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-cal-view="daily">Daily</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cal-view="weekly">Weekly</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cal-view="monthly">Monthly</button>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm is-active" data-bucket-filter="all">Show All Buckets</button>
+          </div>
+
+          <h2 class="card-title" id="cal-range-title">Loading Calendar...</h2>
+
+          <div class="cluster">
+            <button type="button" class="btn btn--secondary btn--sm" id="cal-prev-btn">Prev</button>
+            <button type="button" class="btn btn--sage btn--sm" id="cal-today-btn">Today</button>
+            <button type="button" class="btn btn--secondary btn--sm" id="cal-next-btn">Next</button>
+          </div>
+        </div>
+
+        <!-- Calendar View Stage -->
+        <div id="cal-view-stage" aria-live="polite"></div>
+
+        <!-- Smart Suggestions & Condition Adaptation -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body stack">
+              <div class="stack stack--sm">
+                <span class="eyebrow">Species Intelligence</span>
+                <h2 class="card-title">Generate Suggested Care Schedules</h2>
+                <p class="text-sm">
+                  Recommends tailored schedules based on species morphology, sunlight, soil mix,
+                  and indoor/outdoor placement rather than fixed uniform watering intervals.
+                </p>
+              </div>
+              <div class="cluster">
+                <select id="smart-plant-select" class="form-select" style="flex: 1 1 220px;"></select>
+                <button type="button" class="btn btn--primary btn--sm" id="generate-suggestions-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Suggest Schedules</span>
+                </button>
+              </div>
+              <div id="smart-suggestions-list" class="stack stack--sm"></div>
+              <div>
+                <button type="button" class="btn btn--sage btn--sm" id="apply-suggestions-btn" hidden>
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Apply Selected Schedules</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body stack">
+              <div class="stack stack--sm">
+                <span class="eyebrow">Adaptive Care</span>
+                <h2 class="card-title">Adjust Reminders for Plant Condition</h2>
+                <p class="text-sm">
+                  Report real soil moisture, pests, wilting, or seasonal dormancy to automatically
+                  reschedule watering or create targeted follow-ups.
+                </p>
+              </div>
+              <form id="adapt-condition-form" class="form-stack">
+                <div class="form-group">
+                  <label class="form-label" for="adapt-plant-select">Plant</label>
+                  <select id="adapt-plant-select" class="form-select"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adapt-condition-select">Observed Condition</label>
+                  <select id="adapt-condition-select" class="form-select"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adapt-notes">Observation Notes (Optional)</label>
+                  <input id="adapt-notes" class="form-input" type="text" placeholder="e.g. Top 5 cm still damp after rain" />
+                </div>
+                <button type="submit" class="btn btn--terracotta btn--sm" id="adapt-submit-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Adapt Plant Schedule</span>
+                </button>
+              </form>
+            </div>
+          </article>
+        </div>
+
+        <!-- Notification Channels & Timezone Preferences -->
+        <article class="card">
+          <div class="card__body stack">
+            <div class="card__header">
+              <div class="stack stack--sm">
+                <span class="eyebrow">Notification Channels</span>
+                <h2 class="card-title">Timezone &amp; Alert Preferences</h2>
+              </div>
+              <div class="cluster">
+                <button type="button" class="btn btn--secondary btn--sm" id="cal-enable-browser-btn">
+                  Enable Browser Alerts
+                </button>
+                <button type="button" class="btn btn--sage btn--sm" id="cal-enable-push-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Register Push Channel</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="cal-notif-pref-form" class="form-stack">
+              <div class="grid grid--2">
+                <div class="form-group">
+                  <label class="form-label" for="pref-timezone">Local Timezone (IANA)</label>
+                  <div class="cluster">
+                    <select id="pref-timezone" class="form-select" style="flex: 1 1 auto;">
+                      <option value="UTC">UTC</option>
+                      <option value="Asia/Kolkata">Asia/Kolkata</option>
+                      <option value="America/New_York">America/New_York</option>
+                      <option value="America/Los_Angeles">America/Los_Angeles</option>
+                      <option value="Europe/London">Europe/London</option>
+                      <option value="Europe/Berlin">Europe/Berlin</option>
+                      <option value="Australia/Sydney">Australia/Sydney</option>
+                    </select>
+                    <button type="button" class="btn btn--ghost btn--sm" id="detect-tz-btn">Detect</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <span class="form-label">Optional Push Status</span>
+                  <span class="caption" id="cal-push-status">Inspecting push registration...</span>
+                </div>
+              </div>
+
+              <div class="preference-grid">
+                <label class="preference-item" for="cal-pref-reminders">
+                  <div>
+                    <strong class="text-sm">Care &amp; Overdue Alerts</strong>
+                    <div class="caption">Check due schedules and deliver in-site alerts automatically</div>
+                  </div>
+                  <input id="cal-pref-reminders" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="cal-pref-browser">
+                  <div>
+                    <strong class="text-sm">Browser Notifications</strong>
+                    <div class="caption">Native desktop/mobile browser popup when due</div>
+                  </div>
+                  <input id="cal-pref-browser" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="cal-pref-push">
+                  <div>
+                    <strong class="text-sm">Optional Web Push</strong>
+                    <div class="caption">Service worker push subscription channel</div>
+                  </div>
+                  <input id="cal-pref-push" type="checkbox" />
+                </label>
+
+                <label class="preference-item" for="cal-pref-email">
+                  <div>
+                    <strong class="text-sm">Optional Email Alerts</strong>
+                    <div class="caption">Dispatch due/overdue summaries via mail service</div>
+                  </div>
+                  <input id="cal-pref-email" type="checkbox" />
+                </label>
+              </div>
+
+              <div>
+                <button type="submit" class="btn btn--primary btn--sm" id="cal-pref-save-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Save Notification Settings</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Edit Reminder Modal -->
+  <div id="reminder-form-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reminder-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="reminder-modal-title" class="subsection-title">Schedule Care Reminder</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-reminder-modal>Close</button>
+      </div>
+      <form id="cal-task-form" class="form-stack">
+        <input id="cal-editing-task-id" type="hidden" />
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="cal-plant-select">Plant *</label>
+            <select id="cal-plant-select" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cal-task-type">Activity Type *</label>
+            <select id="cal-task-type" class="form-select">
+              <option value="watering">1. Watering</option>
+              <option value="fertilizing">2. Fertilizing</option>
+              <option value="pruning">3. Pruning</option>
+              <option value="repotting">4. Repotting</option>
+              <option value="soil_inspection">5. Soil inspection</option>
+              <option value="pest_inspection">6. Pest inspection</option>
+              <option value="leaf_cleaning">7. Leaf cleaning</option>
+              <option value="sunlight_check">8. Sunlight checks</option>
+              <option value="seasonal_maintenance">9. Seasonal maintenance</option>
+              <option value="custom">10. Custom activity</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="cal-custom-label-wrap" hidden>
+          <label class="form-label" for="cal-custom-label">Custom Activity Label</label>
+          <input id="cal-custom-label" class="form-input" type="text" placeholder="e.g. Moss pole misting" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cal-task-title">Reminder Title *</label>
+          <input id="cal-task-title" class="form-input" type="text" placeholder="e.g. Deep soak & check drainage" required />
+        </div>
+
+        <div class="grid grid--3">
+          <div class="form-group">
+            <label class="form-label" for="cal-task-date">Date *</label>
+            <input id="cal-task-date" class="form-input" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cal-task-time">Local Time *</label>
+            <input id="cal-task-time" class="form-input" type="time" value="09:00" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cal-task-timezone">Timezone</label>
+            <select id="cal-task-timezone" class="form-select">
+              <option value="UTC">UTC</option>
+              <option value="Asia/Kolkata">Asia/Kolkata</option>
+              <option value="America/New_York">America/New_York</option>
+              <option value="America/Los_Angeles">America/Los_Angeles</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Europe/Berlin">Europe/Berlin</option>
+              <option value="Australia/Sydney">Australia/Sydney</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="cal-rec-unit">Recurrence Rule</label>
+            <select id="cal-rec-unit" class="form-select">
+              <option value="none">One-time (no repeat)</option>
+              <option value="daily">Daily</option>
+              <option value="weekly" selected>Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="custom_days">Every N Days</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="cal-rec-interval-wrap">
+            <label class="form-label" for="cal-rec-interval">Repeat Interval</label>
+            <input id="cal-rec-interval" class="form-input" type="number" min="1" max="365" value="1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cal-task-notes">Notes (Optional)</label>
+          <textarea id="cal-task-notes" class="form-textarea" placeholder="Substrate notes, dilution ratio, seasonal reminder..."></textarea>
+        </div>
+
+        <div class="cluster">
+          <button type="submit" class="btn btn--primary" id="cal-save-task-btn">
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">Save Reminder</span>
+          </button>
+          <button type="button" class="btn btn--secondary" data-close-reminder-modal>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Snooze / Reschedule Modal -->
+  <div id="snooze-reschedule-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="snooze-modal-title" hidden>
+    <div class="modal-panel modal-panel--sm stack">
+      <div class="modal-header" style="margin-bottom: 0;">
+        <h2 id="snooze-modal-title" class="card-title">Snooze or Reschedule</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-snooze-modal>Close</button>
+      </div>
+      <p class="text-sm" id="snooze-task-label"></p>
+
+      <div class="stack stack--sm">
+        <span class="form-label">Quick Snooze (preserves recurrence cadence)</span>
+        <div class="cluster">
+          <button type="button" class="btn btn--sage btn--sm" data-snooze-preset="3h">+3 Hours</button>
+          <button type="button" class="btn btn--sage btn--sm" data-snooze-preset="1d">+1 Day</button>
+          <button type="button" class="btn btn--sage btn--sm" data-snooze-preset="3d">+3 Days</button>
+        </div>
+      </div>
+
+      <form id="reschedule-form" class="form-stack" style="padding-top: var(--space-3); border-top: 1px solid var(--color-border-subtle);">
+        <span class="form-label">Or Reschedule to Specific Date &amp; Time</span>
+        <div class="grid grid--2">
+          <input id="reschedule-date" class="form-input" type="date" required />
+          <input id="reschedule-time" class="form-input" type="time" value="09:00" required />
+        </div>
+        <input id="reschedule-note" class="form-input" type="text" placeholder="Optional reason (e.g. soil still damp)" />
+        <button type="submit" class="btn btn--primary btn--sm" id="reschedule-submit-btn">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Confirm Reschedule</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Intelligent Care Calendar</span>
+        <div class="cluster">
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="./my-garden.html">My Garden</a>
+          <a class="footer-link" href="../index.html">Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

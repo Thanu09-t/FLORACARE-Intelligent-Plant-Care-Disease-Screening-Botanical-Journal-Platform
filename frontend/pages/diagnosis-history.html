@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnosis History — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link is-active" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./growth-journal.html">Growth &amp; Journal</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./plant-doctor.html">New Scan</a>
+        <a class="btn btn--primary btn--sm" href="./rescue.html">Rescue Mode</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./diagnosis-history.html">Diagnosis History</a></li>
+            <li><a class="mobile-drawer__link" href="./rescue.html">Plant Rescue Mode</a></li>
+            <li><a class="mobile-drawer__link" href="./growth-journal.html">Growth &amp; Journal</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="diagnosis-history-root" class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./dashboard.html">Dashboard</a><span>/</span>
+          <a href="./plant-doctor.html">AI Plant Doctor</a><span>/</span>
+          <span>Diagnosis History</span>
+        </nav>
+        <div class="section-header section-header--split" style="margin-bottom: 0;">
+          <div class="stack stack--sm">
+            <span class="eyebrow">Longitudinal Plant Health Records</span>
+            <h1 class="display-title">Diagnosis History &amp; Follow-Ups</h1>
+            <p class="lead" style="max-width: 680px;">
+              Inspect saved AI Plant Doctor reports, compare initial vs. current leaf symptoms,
+              record grower observations, and upload chronological recovery photographs.
+            </p>
+          </div>
+          <div class="cluster">
+            <a class="btn btn--secondary" href="./rescue.html">Plant Rescue Mode</a>
+            <a class="btn btn--primary" href="./plant-doctor.html">New AI Scan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- Filter Toolbar -->
+        <form id="history-filter-form" class="garden-toolbar" role="search">
+          <div class="form-group">
+            <label class="form-label" for="history-plant-filter">Filter by Plant</label>
+            <select id="history-plant-filter" class="form-select">
+              <option value="">All plants</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="history-date-from">From Date</label>
+            <input id="history-date-from" class="form-input" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="history-date-to">To Date</label>
+            <input id="history-date-to" class="form-input" type="date" />
+          </div>
+          <div class="cluster" style="align-self: end;">
+            <button type="submit" class="btn btn--primary btn--sm">Apply Filters</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="history-reset-btn">Reset</button>
+          </div>
+        </form>
+
+        <!-- Master-Detail History Comparison Layout -->
+        <div class="history-layout">
+          <div class="stack">
+            <div class="card__header">
+              <h2 class="card-title">Saved Scans</h2>
+              <span class="badge badge--sage" id="history-count-badge">0 scans</span>
+            </div>
+            <div id="history-scan-list" class="stack">
+              <p class="text-sm">Loading diagnosis history...</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card__body stack" id="history-detail-pane">
+              <span class="eyebrow">Symptom Comparison &amp; Recovery Log</span>
+              <h2 class="subsection-title">Select a Diagnosis Report</h2>
+              <p class="text-sm">
+                Choose any saved scan on the left to compare earlier and current symptoms,
+                attach personal observations, or upload a follow-up recovery photo.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Diagnosis History</span>
+        <div class="cluster">
+          <a class="footer-link" href="./plant-doctor.html">AI Plant Doctor</a>
+          <a class="footer-link" href="./rescue.html">Rescue Mode</a>
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

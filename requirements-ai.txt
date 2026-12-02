@@ -1,0 +1,9 @@
+# Full AI/ML training, PyTorch disease inference & automated testing dependencies
+# Keep separate from root requirements.txt so serverless deployments (e.g. Vercel) stay well under bundle size limits.
+-r requirements.txt
+
+torch>=2.4.0
+torchvision>=0.21.0
+scikit-learn>=1.5.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0

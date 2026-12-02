@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Profile — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link is-active" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./profile.html">Profile</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./my-garden.html">All Plants</a>
+        <a class="btn btn--primary btn--sm" href="./dashboard.html">Dashboard</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link" href="./care-calendar.html">Care Calendar</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="plant-profile-root" class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./dashboard.html">Dashboard</a><span>/</span>
+          <a href="./my-garden.html">My Garden</a><span>/</span>
+          <span>Plant Profile</span>
+        </nav>
+
+        <div class="plant-hero-grid">
+          <div class="stack">
+            <figure class="plant-portrait-frame">
+              <img id="plant-cover-img" src="../assets/images/botanical-plate-specimen.svg" alt="Plant specimen" />
+            </figure>
+            <input id="plant-cover-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" />
+            <div class="cluster">
+              <button type="button" class="btn btn--secondary btn--sm" id="plant-cover-btn">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span class="btn__label">Update Cover Photo</span>
+              </button>
+              <a class="btn btn--terracotta btn--sm" href="./plant-doctor.html">Diagnose Leaf</a>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="cluster">
+              <span id="plant-health-badge"></span>
+            </div>
+            <h1 class="display-title" id="plant-title">Loading Plant...</h1>
+            <p class="lead" style="font-style: italic;" id="plant-species"></p>
+
+            <div class="stack stack--sm">
+              <h2 class="card-title">Basic Plant Information</h2>
+              <div id="plant-info-grid" class="info-kv-grid"></div>
+            </div>
+
+            <div class="stack stack--sm">
+              <h2 class="card-title">Care Requirements</h2>
+              <div id="plant-care-grid" class="info-kv-grid"></div>
+            </div>
+
+            <div class="cluster" style="padding-top: var(--space-2);">
+              <a class="btn btn--secondary btn--sm" href="./my-garden.html">Back to My Garden</a>
+              <a class="btn btn--sage btn--sm" id="profile-growth-link" href="./growth-journal.html">Growth &amp; Journal</a>
+              <a class="btn btn--terracotta btn--sm" id="profile-rescue-link" href="./rescue.html">Rescue Mode</a>
+              <a class="btn btn--secondary btn--sm" id="profile-pdf-link" href="./growth-journal.html" target="_blank" rel="noopener" hidden>Download PDF Report</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="profile-delete-plant-btn">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span class="btn__label">Delete Plant</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- Personalized Care & Watering Intelligence -->
+        <article class="care-intelligence-panel stack" id="plant-care-intel-card">
+          <div class="card__header">
+            <div class="stack stack--sm">
+              <span class="eyebrow">Contextual Care &amp; Weather Intelligence</span>
+              <h2 class="card-title" id="care-intel-headline">Analyzing species, soil, pot size, and weather...</h2>
+            </div>
+            <span class="badge badge--forest" id="care-intel-interval">--</span>
+          </div>
+          <div id="care-intel-inputs" class="inputs-pill-row"></div>
+          <div class="grid grid--2">
+            <div class="stack stack--sm">
+              <strong class="text-sm">Why This Guidance Applies</strong>
+              <ul id="care-intel-rationale" class="report-list"></ul>
+            </div>
+            <div class="stack stack--sm">
+              <strong class="text-sm">Recommended Care Actions</strong>
+              <ul id="care-intel-actions" class="report-list"></ul>
+            </div>
+          </div>
+          <p class="caption" id="care-intel-seasonal"></p>
+        </article>
+
+        <!-- Upcoming Reminders & Previous Activities -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Upcoming Reminders</h2>
+                <button type="button" class="btn btn--sage btn--sm" id="profile-smart-schedule-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Generate Smart Schedule</span>
+                </button>
+              </div>
+              <div id="plant-upcoming-list" class="activity-list"></div>
+
+              <form id="add-reminder-form" class="form-stack" style="padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle);">
+                <strong class="text-sm">Schedule New Reminder</strong>
+                <div class="grid grid--2">
+                  <input id="reminder-title" class="form-input" type="text" placeholder="e.g. Liquid feed" required />
+                  <select id="reminder-type" class="form-select">
+                    <option value="watering">Watering</option>
+                    <option value="fertilizing">Fertilizing</option>
+                    <option value="pruning">Pruning</option>
+                    <option value="repotting">Repotting</option>
+                    <option value="soil_inspection">Soil inspection</option>
+                    <option value="pest_inspection">Pest inspection</option>
+                    <option value="leaf_cleaning">Leaf cleaning</option>
+                    <option value="sunlight_check">Sunlight check</option>
+                    <option value="seasonal_maintenance">Seasonal maintenance</option>
+                    <option value="custom">Custom activity</option>
+                  </select>
+                </div>
+                <div class="grid grid--2">
+                  <input id="reminder-due-date" class="form-input" type="date" required />
+                  <input id="reminder-due-time" class="form-input" type="time" value="09:00" required />
+                </div>
+                <div class="grid grid--2">
+                  <select id="reminder-rec-unit" class="form-select">
+                    <option value="none">One-time</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly" selected>Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="custom_days">Every N Days</option>
+                  </select>
+                  <input id="reminder-recurrence" class="form-input" type="number" min="1" max="365" value="1" placeholder="Interval" />
+                </div>
+                <button type="submit" class="btn btn--primary btn--sm" id="add-reminder-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Add Reminder</span>
+                </button>
+              </form>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body">
+              <h2 class="card-title">Previous Activities</h2>
+              <div id="plant-previous-list" class="activity-list"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Diagnosis History & Personal Notes -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Diagnosis &amp; Health History</h2>
+                <a class="text-link text-sm" href="./plant-doctor.html">AI Plant Doctor</a>
+              </div>
+              <div id="plant-diagnosis-list" class="activity-list"></div>
+
+              <form id="add-health-form" class="form-stack" style="padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle);">
+                <strong class="text-sm">Log Manual Health Observation</strong>
+                <div class="grid grid--2">
+                  <select id="health-report-status" class="form-select">
+                    <option value="healthy">Healthy</option>
+                    <option value="needs_attention">Needs Attention</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                  <input id="health-report-summary" class="form-input" type="text" placeholder="e.g. New leaf unfurling cleanly" required />
+                </div>
+                <input id="health-report-details" class="form-input" type="text" placeholder="Optional details (leaf color, soil condition)..." />
+                <button type="submit" class="btn btn--sage btn--sm" id="add-health-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Record Health Check</span>
+                </button>
+              </form>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body">
+              <h2 class="card-title">Personal Notes</h2>
+              <form id="plant-notes-form" class="form-stack">
+                <textarea id="plant-personal-notes" class="form-textarea" style="min-height: 180px;" placeholder="Keep care observations, repotting mix ratios, or seasonal notes..."></textarea>
+                <button type="submit" class="btn btn--primary btn--sm" id="save-notes-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Save Personal Notes</span>
+                </button>
+              </form>
+            </div>
+          </article>
+        </div>
+
+        <!-- Growth Photographs -->
+        <article class="card">
+          <div class="card__body stack">
+            <h2 class="card-title">Growth Photographs</h2>
+            <div id="plant-growth-gallery" class="growth-gallery"></div>
+
+            <form id="add-growth-photo-form" class="form-stack" style="padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle);">
+              <strong class="text-sm">Add Growth Milestone Photo</strong>
+              <div class="grid grid--3">
+                <input id="growth-photo-file" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" required />
+                <input id="growth-photo-caption" class="form-input" type="text" placeholder="Caption (e.g. Spring 2026 repot)" />
+                <input id="growth-photo-date" class="form-input" type="date" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn--primary btn--sm" id="add-growth-photo-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Upload Growth Photo</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Plant Specimen Profile</span>
+        <div class="cluster">
+          <a class="footer-link" href="./my-garden.html">My Garden</a>
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="../index.html">Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

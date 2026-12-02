@@ -1,0 +1,40 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Vercel local CLI cache
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Local databases & runtime uploads/logs
+*.db
+*.sqlite
+*.sqlite3
+backend/data/*.db*
+backend/data/*.sqlite*
+backend/data/*.log
+backend/data/uploads/
+
+# AI datasets & trained weights (large binary artifacts)
+ai/data/plantvillage/*
+!ai/data/plantvillage/.gitkeep
+ai/data/real_world_val/*
+!ai/data/real_world_val/.gitkeep
+ai/models/checkpoints/*
+!ai/models/checkpoints/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

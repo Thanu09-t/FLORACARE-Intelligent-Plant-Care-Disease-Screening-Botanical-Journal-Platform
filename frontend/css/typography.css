@@ -1,0 +1,107 @@
+/* ==========================================================================
+   FLORACARE Typography System
+   Editorial serif headings paired with legible modern sans-serif body text.
+   ========================================================================== */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1.5px;
+  background-color: var(--color-terracotta);
+  border-radius: var(--radius-pill);
+}
+
+.display-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  color: var(--color-evergreen);
+}
+
+.display-title em {
+  font-style: italic;
+  color: var(--color-forest);
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.015em;
+  color: var(--color-evergreen);
+}
+
+.subsection-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--color-evergreen);
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--color-evergreen);
+}
+
+.lead {
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.body-text {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.text-sm {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.caption {
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.text-link {
+  color: var(--color-forest);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-sage);
+  text-underline-offset: 4px;
+  transition: color var(--duration-fast) var(--ease-botanical),
+    text-decoration-color var(--duration-fast) var(--ease-botanical);
+}
+
+.text-link:hover {
+  color: var(--color-evergreen);
+  text-decoration-color: var(--color-forest);
+}

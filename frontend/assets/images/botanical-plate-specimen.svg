@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none" role="img" aria-labelledby="specimen-plate-title specimen-plate-desc">
+  <title id="specimen-plate-title">Botanical Specimen Card Illustration</title>
+  <desc id="specimen-plate-desc">Minimalist line botanical drawing of eucalyptus and philodendron leaves on soft sage ground.</desc>
+
+  <rect width="600" height="400" fill="#DCE6D8" fill-opacity="0.45"/>
+  <rect x="18" y="18" width="564" height="364" rx="4" fill="#FFFDF7" stroke="#A8B9A0" stroke-width="1.1"/>
+  <line x1="42" y1="54" x2="558" y2="54" stroke="#DCE6D8" stroke-width="1"/>
+  <line x1="42" y1="346" x2="558" y2="346" stroke="#DCE6D8" stroke-width="1"/>
+
+  <!-- Botanical ring -->
+  <circle cx="300" cy="200" r="108" fill="#F7F5ED" stroke="#A8B9A0" stroke-width="1"/>
+
+  <!-- Main Branch -->
+  <path d="M230 308C258 254 294 198 354 118" stroke="#183D32" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M278 232C250 218 228 200 214 176" stroke="#183D32" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M312 178C346 176 376 184 402 198" stroke="#183D32" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Leaves -->
+  <ellipse cx="204" cy="166" rx="28" ry="18" transform="rotate(-24 204 166)" fill="#183D32" fill-opacity="0.1" stroke="#183D32" stroke-width="1.5"/>
+  <ellipse cx="264" cy="148" rx="30" ry="19" transform="rotate(-48 264 148)" fill="#A8B9A0" fill-opacity="0.25" stroke="#183D32" stroke-width="1.5"/>
+  <ellipse cx="362" cy="108" rx="24" ry="15" transform="rotate(-38 362 108)" fill="#183D32" fill-opacity="0.14" stroke="#183D32" stroke-width="1.5"/>
+  <ellipse cx="410" cy="202" rx="30" ry="19" transform="rotate(14 410 202)" fill="#183D32" fill-opacity="0.09" stroke="#183D32" stroke-width="1.5"/>
+  <ellipse cx="326" cy="248" rx="32" ry="20" transform="rotate(28 326 248)" fill="#A8B9A0" fill-opacity="0.26" stroke="#183D32" stroke-width="1.5"/>
+
+  <!-- Midribs -->
+  <path d="M184 175L224 157M248 166L280 130M346 120L378 96M386 196L434 208M304 236L348 260" stroke="#183D32" stroke-width="0.95" stroke-linecap="round"/>
+
+  <!-- Terracotta detail node -->
+  <circle cx="298" cy="202" r="4" fill="#C47F62"/>
+  <text x="44" y="42" fill="#28332D" font-family="system-ui, sans-serif" font-size="10" letter-spacing="0.12em">SPECIMEN PLATE · NO. 02</text>
+  <text x="44" y="366" fill="#28332D" fill-opacity="0.7" font-family="Georgia, serif" font-size="12">Foliage Morphology &amp; Hydration Baseline</text>
+</svg>

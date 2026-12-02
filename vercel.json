@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{backend/tests/**,backend/data/**,ai/data/**,ai/training/**,docs/**,.pytest_cache/**,.github/**,requirements-ai.txt}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!_vercel/).*)",
+      "destination": "/api/index"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Plant Doctor — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#home">Home</a></li>
+          <li><a class="nav-link" href="../index.html#features">Features</a></li>
+          <li><a class="nav-link is-active" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm" href="./login.html">Login</a>
+        <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="../index.html#home">Home</a></li>
+            <li><a class="mobile-drawer__link" href="../index.html#features">Features</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-library.html">Plant Library</a></li>
+            <li><a class="mobile-drawer__link" href="./community.html">Community</a></li>
+          </ul>
+        </nav>
+        <div class="cluster">
+          <a class="btn btn--secondary btn--sm" href="./login.html">Login</a>
+          <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Home</a><span>/</span><span>AI Plant Doctor</span>
+        </nav>
+        <div class="cluster">
+          <span class="eyebrow">Botanical Leaf Screening</span>
+          <span class="badge badge--neutral" id="pd-model-badge">Checking availability...</span>
+        </div>
+        <h1 class="display-title">AI Plant Doctor</h1>
+        <p class="lead" style="max-width: 720px;">
+          Upload or capture a clear photograph of an affected leaf. Every scan checks photo
+          sharpness and lighting, screens visible leaf symptoms when active, and records clear recovery steps.
+        </p>
+        <p class="caption" id="pd-model-text">Checking Plant Doctor availability...</p>
+      </div>
+    </section>
+
+    <section id="plant-doctor-workspace" class="section">
+      <div class="container stack stack--lg">
+        <div id="pd-auth-callout" class="callout callout--terracotta" hidden>
+          <div class="cluster" style="justify-content: space-between; width: 100%;">
+            <span>
+              <strong>Sign in required for diagnosis persistence:</strong> You can preview or capture
+              a photo below, then sign in to analyze and save reports to your account.
+            </span>
+            <a class="btn btn--primary btn--sm" href="./login.html?next=/pages/plant-doctor.html">Sign In</a>
+          </div>
+        </div>
+
+        <div class="doctor-grid">
+          <!-- Left: Upload, Drag-and-Drop & Device Camera Capture -->
+          <div class="doctor-capture-card stack">
+            <div class="card__header">
+              <h2 class="card-title">1. Capture or Upload Leaf Photograph</h2>
+              <span class="caption">JPEG · PNG · WebP (max 10 MB)</span>
+            </div>
+
+            <div id="pd-drop-area" class="doctor-drop-area">
+              <div id="pd-empty-hint" class="stack stack--sm" style="align-items: center;">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#183D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                  <path d="M12 12v9" />
+                  <path d="m16 16-4-4-4 4" />
+                </svg>
+                <strong class="text-sm">Drag &amp; drop a leaf photograph here</strong>
+                <span class="caption">Use natural daylight with a single leaf clearly in focus</span>
+              </div>
+
+              <img id="pd-preview-img" class="doctor-drop-area__img" alt="Selected leaf specimen preview" hidden />
+              <video id="pd-camera-video" class="doctor-camera-video" autoplay playsinline muted hidden></video>
+              <canvas id="pd-camera-canvas" hidden></canvas>
+
+              <div id="pd-scan-overlay" class="doctor-scan-overlay" role="status" aria-live="polite" hidden>
+                <div class="doctor-scan-bar" aria-hidden="true"></div>
+                <span class="btn__spinner" style="display: inline-block; width: 22px; height: 22px;" aria-hidden="true"></span>
+                <strong class="text-sm">Checking photo clarity and leaf health...</strong>
+              </div>
+            </div>
+
+            <span id="pd-file-meta" class="caption mono">No photograph selected</span>
+
+            <input id="pd-file-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" />
+            <input id="pd-native-camera-input" class="sr-only" type="file" accept="image/*" capture="environment" />
+
+            <div class="cluster">
+              <button type="button" class="btn btn--secondary btn--sm" id="pd-upload-btn">Upload Photograph</button>
+              <button type="button" class="btn btn--sage btn--sm" id="pd-camera-btn">Take Photo (Camera)</button>
+              <button type="button" class="btn btn--primary btn--sm" id="pd-capture-btn" hidden>Capture Frame</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-cancel-camera-btn" hidden>Cancel Camera</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-retake-btn" disabled>Retake</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-remove-btn" disabled>Remove</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pd-plant-select">Link to Plant in My Garden (Optional)</label>
+              <select id="pd-plant-select" class="form-select">
+                <option value="">Standalone specimen scan (not linked)</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn--primary btn--lg" id="pd-analyze-btn" disabled>
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Analyze Plant</span>
+            </button>
+          </div>
+
+          <!-- Right: Structured Diagnosis Report -->
+          <div class="doctor-report-card stack">
+            <div id="pd-report-empty" class="stack">
+              <span class="eyebrow">2. Diagnosis Report</span>
+              <h2 class="subsection-title">Awaiting Leaf Photograph</h2>
+              <p class="body-text">
+                Select or capture a photograph and click <strong>Analyze Plant</strong> to run:
+              </p>
+              <ul class="report-list">
+                <li>Checks resolution, focus sharpness, lighting, and leaf framing</li>
+                <li>Identifies possible leaf spots, blights, rusts, or visible foliage problems when screening is active</li>
+                <li>Never guesses or forces a diagnosis when a photograph is blurry or unclear</li>
+                <li>Provides symptoms, likely causes, practical next steps, and preventive care</li>
+              </ul>
+            </div>
+
+            <div id="pd-report-content" class="stack" hidden></div>
+          </div>
+        </div>
+
+        <!-- Saved Diagnosis History -->
+        <section class="stack">
+          <div class="card__header">
+            <h2 class="section-title">Saved Diagnosis History</h2>
+            <div class="cluster">
+              <a class="btn btn--secondary btn--sm" href="./diagnosis-history.html">Full History &amp; Follow-Ups</a>
+              <a class="btn btn--terracotta btn--sm" href="./rescue.html">Plant Rescue Mode</a>
+              <a class="text-link text-sm" href="./my-garden.html">Open My Garden</a>
+            </div>
+          </div>
+          <div id="pd-history-grid" class="scan-history-grid">
+            <p class="text-sm">Sign in to view your saved diagnosis scans.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · AI Plant Doctor</span>
+        <div class="cluster">
+          <a class="footer-link" href="../index.html">Home</a>
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+          <a class="footer-link" href="./terms.html">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design System &amp; Diagnostics — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#home">Home</a></li>
+          <li><a class="nav-link" href="../index.html#features">Features</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm" href="./login.html">Login</a>
+        <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="../index.html#home">Home</a></li>
+            <li><a class="mobile-drawer__link" href="../index.html#features">Features</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-library.html">Plant Library</a></li>
+            <li><a class="mobile-drawer__link" href="./community.html">Community</a></li>
+          </ul>
+        </nav>
+        <div class="cluster">
+          <a class="btn btn--secondary btn--sm" href="./login.html">Login</a>
+          <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Home</a><span>/</span><span>Design System &amp; Diagnostics</span>
+        </nav>
+        <span class="eyebrow">Foundation Reference</span>
+        <h1 class="display-title">Design System &amp; Live Diagnostics</h1>
+        <p class="lead" style="max-width: 680px;">
+          Preserved foundational CSS variables, typography specimens, reusable UI components,
+          validation helpers, browser capabilities, and real <span class="mono">/api/v1/health</span> telemetry.
+        </p>
+      </div>
+    </section>
+
+    <!-- Live Diagnostics -->
+    <section class="section section--sage">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div class="stack stack--sm">
+            <span class="eyebrow">Live Diagnostics</span>
+            <h2 class="section-title">Environment &amp; Backend Readiness</h2>
+          </div>
+          <button type="button" class="btn btn--primary" id="check-health-btn">
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">Refresh Health Check</span>
+          </button>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="specimen-panel stack">
+            <h3 class="card-title">FastAPI &amp; Storage Layer</h3>
+            <div class="diagnostic-row">
+              <span class="text-sm">API Endpoint (<span class="mono">/api/v1/health</span>)</span>
+              <span class="cluster">
+                <span class="status-dot" id="api-dot"></span>
+                <span class="text-sm" id="api-status">Checking...</span>
+              </span>
+            </div>
+            <div class="diagnostic-row">
+              <span class="text-sm">Database Connection</span>
+              <span class="text-sm mono" id="db-status">Pending</span>
+            </div>
+            <div class="diagnostic-row">
+              <span class="text-sm">APScheduler Status</span>
+              <span class="text-sm mono" id="scheduler-status">Pending</span>
+            </div>
+          </div>
+
+          <div class="specimen-panel stack">
+            <h3 class="card-title">Browser Capabilities</h3>
+            <div class="diagnostic-row">
+              <span class="text-sm">Notifications API</span>
+              <span class="cluster">
+                <span class="status-dot" id="notification-dot"></span>
+                <span class="text-sm" id="notification-status">Inspecting...</span>
+              </span>
+            </div>
+            <div class="diagnostic-row">
+              <span class="text-sm">Active Responsive Tier</span>
+              <span class="text-sm mono" id="viewport-status">Measuring...</span>
+            </div>
+            <div class="cluster" style="padding-top: var(--space-2);">
+              <button type="button" class="btn btn--secondary btn--sm" id="notification-permission-btn">
+                Request Notification Permission
+              </button>
+              <button type="button" class="btn btn--sage btn--sm" id="notification-test-btn" disabled>
+                Send Test Notification
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Design System Reference -->
+    <section class="section">
+      <div class="container stack stack--lg">
+        <div class="stack">
+          <h2 class="subsection-title">1. Botanical Color Tokens</h2>
+          <div class="grid grid--4">
+            <button type="button" class="swatch-card" data-copy-token="var(--color-forest) /* #183D32 */">
+              <span class="swatch-card__color" style="background-color: #183D32;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Deep Forest Green</span>
+                <span class="swatch-card__token">#183D32 · --color-forest</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-evergreen) /* #102D25 */">
+              <span class="swatch-card__color" style="background-color: #102D25;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Dark Evergreen</span>
+                <span class="swatch-card__token">#102D25 · --color-evergreen</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-sage) /* #A8B9A0 */">
+              <span class="swatch-card__color" style="background-color: #A8B9A0;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Sage Green</span>
+                <span class="swatch-card__token">#A8B9A0 · --color-sage</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-sage-soft) /* #DCE6D8 */">
+              <span class="swatch-card__color" style="background-color: #DCE6D8;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Soft Sage</span>
+                <span class="swatch-card__token">#DCE6D8 · --color-sage-soft</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-cream) /* #F7F5ED */">
+              <span class="swatch-card__color" style="background-color: #F7F5ED;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Warm Cream</span>
+                <span class="swatch-card__token">#F7F5ED · --color-cream</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-ivory) /* #FFFDF7 */">
+              <span class="swatch-card__color" style="background-color: #FFFDF7;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Ivory</span>
+                <span class="swatch-card__token">#FFFDF7 · --color-ivory</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-terracotta) /* #C47F62 */">
+              <span class="swatch-card__color" style="background-color: #C47F62;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Muted Terracotta</span>
+                <span class="swatch-card__token">#C47F62 · --color-terracotta</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-card" data-copy-token="var(--color-charcoal) /* #28332D */">
+              <span class="swatch-card__color" style="background-color: #28332D;"></span>
+              <span class="swatch-card__info">
+                <span class="swatch-card__name">Charcoal Ink</span>
+                <span class="swatch-card__token">#28332D · --color-charcoal</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="specimen-panel stack">
+            <span class="eyebrow">2. Buttons &amp; Loading States</span>
+            <div class="specimen-row">
+              <button type="button" class="btn btn--primary" id="demo-loading-btn">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span class="btn__label">Test Loading State</span>
+              </button>
+              <a class="btn btn--secondary" href="../index.html">Landing Page</a>
+              <a class="btn btn--sage" href="./garden.html">Soft Sage</a>
+              <a class="btn btn--terracotta" href="./plant-doctor.html">Terracotta</a>
+              <button type="button" class="btn btn--primary" disabled>Disabled</button>
+            </div>
+          </div>
+
+          <div class="specimen-panel stack">
+            <span class="eyebrow">3. Reusable Form Validation</span>
+            <form id="foundation-form" class="form-stack" novalidate>
+              <div class="form-group" data-field="species">
+                <label class="form-label" for="species-input">Botanical or Common Name</label>
+                <input id="species-input" class="form-input" type="text" placeholder="e.g. Monstera deliciosa" autocomplete="off" />
+                <span class="form-feedback" aria-live="polite"></span>
+              </div>
+              <div class="grid grid--2">
+                <div class="form-group" data-field="interval">
+                  <label class="form-label" for="interval-input">Watering Cadence (Days)</label>
+                  <input id="interval-input" class="form-input" type="number" min="1" max="60" placeholder="7" />
+                  <span class="form-feedback" aria-live="polite"></span>
+                </div>
+                <div class="form-group" data-field="exposure">
+                  <label class="form-label" for="exposure-select">Light Profile</label>
+                  <select id="exposure-select" class="form-select">
+                    <option value="">Choose exposure...</option>
+                    <option value="bright-indirect">Bright indirect light</option>
+                    <option value="direct-morning">Direct morning sun</option>
+                    <option value="medium-shade">Medium filtered shade</option>
+                  </select>
+                  <span class="form-feedback" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="cluster">
+                <button type="submit" class="btn btn--primary">Validate Fields</button>
+                <button type="button" class="btn btn--ghost" id="foundation-form-reset">Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Design System &amp; Diagnostics</span>
+        <div class="cluster">
+          <a class="footer-link" href="../index.html">Home</a>
+          <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+          <a class="footer-link" href="./terms.html">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

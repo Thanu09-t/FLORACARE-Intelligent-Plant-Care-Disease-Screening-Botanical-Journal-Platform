@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="FLORACARE — Smart plant care reminders, AI leaf health screening, weather-adaptive watering guidance, growth tracking, and digital garden stewardship."
+  />
+  <title>FLORACARE — Grow Better. Live Greener.</title>
+
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- 1. Navigation Bar -->
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="#home" aria-label="FLORACARE home">
+        <img
+          class="brand-mark"
+          src="./assets/icons/floracare-mark.svg"
+          alt=""
+          width="34"
+          height="34"
+        />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="#home" data-nav-link>Home</a></li>
+          <li><a class="nav-link" href="#features" data-nav-link>Features</a></li>
+          <li><a class="nav-link" href="#ai-doctor" data-nav-link>AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./pages/plant-library.html" data-nav-link>Plant Library</a></li>
+          <li><a class="nav-link" href="#community" data-nav-link>Community</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm" href="./pages/login.html">Login</a>
+        <a class="btn btn--primary btn--sm" href="./pages/register.html">Get Started</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        data-nav-toggle
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link is-active" href="#home" data-nav-link>Home</a></li>
+            <li><a class="mobile-drawer__link" href="#features" data-nav-link>Features</a></li>
+            <li><a class="mobile-drawer__link" href="#ai-doctor" data-nav-link>AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./pages/plant-library.html">Plant Library</a></li>
+            <li><a class="mobile-drawer__link" href="#community" data-nav-link>Community</a></li>
+          </ul>
+        </nav>
+        <div class="cluster">
+          <a class="btn btn--secondary btn--sm" href="./pages/login.html">Login</a>
+          <a class="btn btn--primary btn--sm" href="./pages/register.html">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. Hero Section -->
+    <section id="home" class="landing-hero">
+      <div class="container grid grid--asymmetric">
+        <div class="landing-hero__content">
+          <span class="eyebrow">Intelligent Plant Stewardship</span>
+          <h1 class="display-title">
+            Grow Better.<br />
+            <em>Live Greener.</em>
+          </h1>
+          <p class="lead">
+            FLORACARE brings quiet precision to everyday plant care—combining adaptive watering
+            schedules, weather-aware guidance, growth tracking, and smart leaf health screening
+            in one calm botanical workspace.
+          </p>
+
+          <div class="cluster">
+            <a class="btn btn--primary btn--lg" href="./pages/my-garden.html">Explore Your Garden</a>
+            <a class="btn btn--secondary btn--lg" href="./pages/plant-doctor.html">Meet Your Plant Doctor</a>
+          </div>
+
+          <div class="landing-hero__pillars">
+            <div class="stack stack--sm">
+              <span class="caption">Adaptive Cadence</span>
+              <span class="landing-hero__pillar-title">Smart Care Reminders</span>
+            </div>
+            <div class="stack stack--sm">
+              <span class="caption">Leaf Screening</span>
+              <span class="landing-hero__pillar-title">AI Plant Doctor</span>
+            </div>
+            <div class="stack stack--sm">
+              <span class="caption">Local Forecast</span>
+              <span class="landing-hero__pillar-title">Weather Context</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="landing-hero__visual">
+          <figure class="botanical-frame">
+            <img
+              class="botanical-frame__photo"
+              src="./assets/images/hero-garden.jpg"
+              alt="Monstera deliciosa in a terracotta pot beside an olive tree in a sunlit room with warm cream limewash walls"
+              width="1200"
+              height="900"
+            />
+            <figcaption class="botanical-frame__caption">
+              <span>Plate 01 · Morning Light Study</span>
+              <span>Monstera deliciosa &amp; Olea europaea</span>
+            </figcaption>
+          </figure>
+
+          <div class="botanical-frame__floating-note">
+            <div class="cluster">
+              <span class="status-dot status-dot--ok" aria-hidden="true"></span>
+              <span class="text-sm">Personal plant care tailored to your space</span>
+            </div>
+            <a class="text-link text-sm" href="./pages/plant-library.html">Plant Library</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Platform Introduction -->
+    <section id="platform-intro" class="section section--ivory">
+      <div class="container grid grid--asymmetric" data-reveal>
+        <figure class="botanical-frame">
+          <img
+            class="botanical-frame__photo"
+            src="./assets/images/care-studio.jpg"
+            alt="Ceramic potting vessel, brass plant mister, linen cloth, pothos, and eucalyptus stems in soft daylight"
+            width="1200"
+            height="900"
+          />
+          <figcaption class="botanical-frame__caption">
+            <span>Daily Practice · Mindful Observation</span>
+            <span>Hydration &amp; Soil Stewardship</span>
+          </figcaption>
+        </figure>
+
+        <div class="stack">
+          <span class="eyebrow">Why FLORACARE</span>
+          <h2 class="section-title">Calm botanical science, built for real living spaces.</h2>
+          <p class="body-text">
+            Most plant loss stems from guesswork—watering on fixed calendar rules regardless of
+            humidity, missing early fungal spots until leaves drop, or losing track of seasonal
+            transitions. FLORACARE unifies attentive daily habits with practical environmental
+            intelligence.
+          </p>
+
+          <div class="intro-list">
+            <div class="intro-list__item">
+              <span class="intro-list__marker" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v18M5 10l7-7 7 7" />
+                </svg>
+              </span>
+              <div class="stack stack--sm">
+                <strong class="text-sm" style="color: var(--color-evergreen);">Proactive Rather Than Reactive</strong>
+                <p class="text-sm">Schedules respond to local temperature and humidity shifts before stress sets in.</p>
+              </div>
+            </div>
+
+            <div class="intro-list__item">
+              <span class="intro-list__marker" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 8v4l2.5 2.5" />
+                </svg>
+              </span>
+              <div class="stack stack--sm">
+                <strong class="text-sm" style="color: var(--color-evergreen);">Careful Visual Checks</strong>
+                <p class="text-sm">Leaf health screening pairs curated botanical datasets with everyday lighting and sharpness checks.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header section-header--split" data-reveal>
+          <div class="stack stack--sm">
+            <span class="eyebrow">Core Capabilities</span>
+            <h2 class="section-title">Six integrated tools for thriving plants</h2>
+          </div>
+          <p class="text-sm" style="max-width: 420px;">
+            Designed around how indoor growers and community gardens actually work—clear records,
+            gentle reminders, and timely diagnostic guidance.
+          </p>
+        </div>
+
+        <div class="grid grid--3" data-reveal>
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+                  </svg>
+                </div>
+                <span class="badge badge--sage">Automated Alerts</span>
+              </div>
+              <h3 class="card-title">Smart Care Reminders</h3>
+              <p class="text-sm">
+                Custom watering, fertilizing, pruning, and repotting schedules with browser notifications and due alerts.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">Daily, weekly &amp; monthly views</span>
+              <a class="text-link text-sm" href="./pages/care-calendar.html">Open Reminders</a>
+            </div>
+          </article>
+
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon card__icon--terracotta" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
+                <span class="badge badge--terracotta">Leaf Screening</span>
+              </div>
+              <h3 class="card-title">AI Plant Doctor</h3>
+              <p class="text-sm">
+                Upload leaf photographs to inspect photo quality, save diagnosis history, and launch guided Plant Rescue plans.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">History &amp; recovery logs</span>
+              <a class="text-link text-sm" href="./pages/plant-doctor.html">Open Plant Doctor</a>
+            </div>
+          </article>
+
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22V10" />
+                    <path d="M12 13C12 8.5 15.5 5 20 5C20 9.5 16.5 13 12 13Z" />
+                    <path d="M12 16C12 12.2 9 9.5 5 9.5C5 13.2 8 16 12 16Z" />
+                  </svg>
+                </div>
+                <span class="badge badge--neutral">Species Profiles</span>
+              </div>
+              <h3 class="card-title">Personalized Plant Care</h3>
+              <p class="text-sm">
+                Tailored light, substrate, and drainage guidance calibrated to each specimen's
+                species, pot material, and indoor placement.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">Curated botanical reference</span>
+              <a class="text-link text-sm" href="./pages/plant-library.html">Plant Library</a>
+            </div>
+          </article>
+
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-6 4 4 8-8" />
+                    <path d="M17 7h4v4" />
+                  </svg>
+                </div>
+                <span class="badge badge--neutral">Longitudinal Logs</span>
+              </div>
+              <h3 class="card-title">Growth Tracking</h3>
+              <p class="text-sm">
+                Record leaf unfurlings, height measurements, repotting milestones, and care notes
+                in a quiet chronological timeline.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">Visual timeline &amp; charts</span>
+              <a class="text-link text-sm" href="./pages/growth-journal.html">Open Growth Journal</a>
+            </div>
+          </article>
+
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4" />
+                    <path d="M8 14a4 4 0 1 1 7.6 1.5" />
+                    <path d="M7 18h10a3 3 0 0 0 0-6h-.5" />
+                  </svg>
+                </div>
+                <span class="badge badge--sage">Weather-Aware</span>
+              </div>
+              <h3 class="card-title">Weather-Based Recommendations</h3>
+              <p class="text-sm">
+                Pause outdoor watering ahead of rain, increase check frequency during warm heatwaves, and
+                adjust seasonal routines automatically.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">Live local forecast</span>
+              <a class="text-link text-sm" href="./pages/dashboard.html">View Dashboard</a>
+            </div>
+          </article>
+
+          <article class="card card--interactive">
+            <div class="card__body">
+              <div class="card__header">
+                <div class="card__icon card__icon--terracotta" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                </div>
+                <span class="badge badge--neutral">Your Collection</span>
+              </div>
+              <h3 class="card-title">Digital Garden</h3>
+              <p class="text-sm">
+                Organize every houseplant, balcony herb, and conservatory specimen by room or
+                sunlight zone in one unified inventory.
+              </p>
+            </div>
+            <div class="card__footer">
+              <span class="caption">Private plant profiles</span>
+              <a class="text-link text-sm" href="./pages/my-garden.html">Open My Garden</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AI Plant Doctor Showcase -->
+    <section id="ai-doctor" class="section section--ivory">
+      <div class="container stack stack--lg" data-reveal>
+        <div class="section-header section-header--split">
+          <div class="stack stack--sm">
+            <span class="eyebrow">AI Plant Doctor</span>
+            <h2 class="section-title">Inspect leaf morphology before symptoms spread</h2>
+          </div>
+          <p class="text-sm" style="max-width: 460px;">
+            Try choosing a leaf photo below to test framing and image clarity, or open Plant Doctor
+            to save scans and track follow-up recovery over time.
+          </p>
+        </div>
+
+        <div class="doctor-showcase">
+          <!-- Interactive Real Client Image Preview Dropzone -->
+          <div id="doctor-dropzone" class="upload-dropzone">
+            <div class="card__header">
+              <span class="badge badge--sage" id="doctor-preview-badge">Interactive Preview</span>
+              <span class="caption">Drag &amp; drop or choose a leaf photo</span>
+            </div>
+
+            <div class="upload-dropzone__preview">
+              <img
+                id="doctor-preview-img"
+                src="./assets/images/plant-doctor-leaf.jpg"
+                alt="Ficus leaf laid flat on warm cream specimen paper beside a brass scale ruler"
+                width="1200"
+                height="900"
+              />
+              <div class="upload-dropzone__meta">
+                <strong id="doctor-file-name">Sample botanical leaf plate</strong>
+                <span id="doctor-file-specs" class="mono">Daylight specimen reference · Ready for upload</span>
+              </div>
+            </div>
+
+            <input
+              id="doctor-file-input"
+              class="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+
+            <div class="cluster">
+              <button type="button" class="btn btn--primary" id="doctor-choose-btn">
+                Choose Leaf Photo
+              </button>
+              <button type="button" class="btn btn--secondary" id="doctor-reset-btn">
+                Reset Sample
+              </button>
+            </div>
+          </div>
+
+          <!-- Transparent Pipeline Overview -->
+          <div class="doctor-panel">
+            <div class="stack">
+              <div class="card__header">
+                <span class="eyebrow">How Leaf Checks Work</span>
+                <span class="badge badge--sage">3 Calm Steps</span>
+              </div>
+              <h3 class="subsection-title">What the AI Plant Doctor evaluates</h3>
+              <p class="text-sm" id="doctor-pipeline-note">
+                Select any local leaf photo to test framing and clarity, or open the full workspace to save scans.
+              </p>
+
+              <div class="pipeline-list">
+                <div class="pipeline-step">
+                  <div class="stack stack--sm">
+                    <strong class="text-sm" style="color: var(--color-evergreen);">1. Image Quality &amp; Clarity Check</strong>
+                    <span class="caption">Checks lighting, sharpness, and focus so blurry shots aren't misread.</span>
+                  </div>
+                  <span class="badge badge--sage">Automatic</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="stack stack--sm">
+                    <strong class="text-sm" style="color: var(--color-evergreen);">2. Visual Symptom Screening</strong>
+                    <span class="caption">Compares leaf patterns honestly and stays cautious when uncertain.</span>
+                  </div>
+                  <span class="badge badge--forest">Guided</span>
+                </div>
+
+                <div class="pipeline-step">
+                  <div class="stack stack--sm">
+                    <strong class="text-sm" style="color: var(--color-evergreen);">3. Rescue Mode &amp; Follow-Ups</strong>
+                    <span class="caption">Turn any diagnosis into step-by-step recovery tasks and recovery photos.</span>
+                  </div>
+                  <span class="badge badge--neutral">Actionable</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cluster" style="padding-top: var(--space-3); border-top: 1px solid var(--color-border-subtle);">
+              <a class="btn btn--terracotta" href="./pages/plant-doctor.html">Open Plant Doctor</a>
+              <a class="btn btn--secondary" href="./pages/rescue.html">Explore Rescue Mode</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Smart Reminders Showcase -->
+    <section id="reminders" class="section">
+      <div class="container stack stack--lg" data-reveal>
+        <div class="section-header section-header--split">
+          <div class="stack stack--sm">
+            <span class="eyebrow">Smart Reminders</span>
+            <h2 class="section-title">Calm daily schedules tuned to the forecast</h2>
+          </div>
+          <span class="badge badge--neutral">Sample Schedule Preview</span>
+        </div>
+
+        <div id="care-calendar-showcase" class="calendar-shell">
+          <div class="calendar-toolbar">
+            <div class="tab-group" role="tablist" aria-label="Sample schedule views">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-calendar-tab="today">
+                Today
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-calendar-tab="week">
+                This Week
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-calendar-tab="weather">
+                Weather-Adjusted
+              </button>
+            </div>
+
+            <div class="cluster">
+              <span class="caption" id="reminder-alert-status">Inspecting browser permissions...</span>
+              <button type="button" class="btn btn--sage btn--sm" id="reminder-alert-btn">
+                Enable Browser Alerts
+              </button>
+            </div>
+          </div>
+
+          <div class="calendar-week" aria-label="Sample weekly care strip">
+            <button type="button" class="calendar-day calendar-day--active" data-calendar-day data-calendar-view="today">
+              <span>Mon</span>
+              <strong>3 tasks</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="today">
+              <span>Tue</span>
+              <strong>1 task</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="week">
+              <span>Wed</span>
+              <strong>2 tasks</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="weather">
+              <span>Thu</span>
+              <strong>Rain hold</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="week">
+              <span>Fri</span>
+              <strong>2 tasks</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="weather">
+              <span>Sat</span>
+              <strong>Humidity</strong>
+            </button>
+            <button type="button" class="calendar-day" data-calendar-day data-calendar-view="today">
+              <span>Sun</span>
+              <strong>Rest</strong>
+            </button>
+          </div>
+
+          <div id="calendar-task-list" class="care-tasks" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. How It Works -->
+    <section id="how-it-works" class="section section--sage">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="eyebrow">How It Works</span>
+          <h2 class="section-title">Four quiet steps from shelf to flourishing canopy</h2>
+        </div>
+
+        <div class="grid grid--4" data-reveal>
+          <article class="step-card">
+            <span class="step-card__num">01</span>
+            <h3 class="card-title">Add your plants</h3>
+            <p class="text-sm">
+              Log each plant with its species, room exposure, pot type, and baseline soil preferences
+              into your Digital Garden.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-card__num">02</span>
+            <h3 class="card-title">Receive personalized care schedules</h3>
+            <p class="text-sm">
+              FLORACARE builds adaptive watering, fertilizing, and misting intervals aligned with
+              local weather conditions.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-card__num">03</span>
+            <h3 class="card-title">Monitor plant health</h3>
+            <p class="text-sm">
+              Track leaf growth over time and run leaf scans through the AI Plant Doctor whenever
+              spotting or wilting appears.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-card__num">04</span>
+            <h3 class="card-title">Grow a healthier garden</h3>
+            <p class="text-sm">
+              Build seasonal intuition, refine your care logs, and share verified field notes with
+              the wider grower community.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Community Section -->
+    <section id="community" class="section section--ivory">
+      <div class="container grid grid--asymmetric" data-reveal>
+        <div class="stack">
+          <span class="eyebrow">Community Greenhouse</span>
+          <h2 class="section-title">Grow alongside fellow plant keepers and campus gardeners</h2>
+          <p class="body-text">
+            Born as a college community initiative, FLORACARE connects beginners, botany students,
+            and urban growers around practical regional insight—what thrives in humid monsoons,
+            how winter radiators affect ferns, and which soil mixes actually drain cleanly.
+          </p>
+
+          <div class="grid grid--2">
+            <div class="card card--cream">
+              <div class="card__body">
+                <h3 class="card-title">Verified Care Journals</h3>
+                <p class="text-sm">Follow real recovery timelines and potting experiments from peers.</p>
+              </div>
+            </div>
+            <div class="card card--cream">
+              <div class="card__body">
+                <h3 class="card-title">Local Seed &amp; Cutting Swaps</h3>
+                <p class="text-sm">Coordinate seasonal propagation exchanges across campus and neighborhoods.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cluster">
+            <a class="btn btn--primary" href="./pages/community.html">Explore Community Hub</a>
+            <a class="btn btn--secondary" href="./pages/contact.html">Suggest a Feature</a>
+          </div>
+        </div>
+
+        <figure class="botanical-frame">
+          <img
+            class="botanical-frame__photo"
+            src="./assets/images/community-greenhouse.jpg"
+            alt="Sunlit conservatory wooden potting bench with terracotta pots of rosemary, basil, and maidenhair fern"
+            width="1200"
+            height="900"
+          />
+          <figcaption class="botanical-frame__caption">
+            <span>Community Conservatory</span>
+            <span>Rosemary · Sweet Basil · Maidenhair Fern</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 9. Testimonials (Clearly Marked Development Samples) -->
+    <section id="testimonials" class="section">
+      <div class="container">
+        <div class="section-header section-header--split" data-reveal>
+          <div class="stack stack--sm">
+            <span class="eyebrow">Sample Perspectives</span>
+            <h2 class="section-title">Intended use cases across home &amp; campus spaces</h2>
+          </div>
+          <span class="badge badge--terracotta">Sample Testimonials · Development Preview</span>
+        </div>
+
+        <div class="grid grid--3" data-reveal>
+          <article class="testimonial-card">
+            <div class="stack stack--sm">
+              <span class="badge badge--neutral">Sample Placeholder · Student Grower</span>
+              <blockquote class="testimonial-card__quote">
+                “Having one clear reminder list that pauses balcony watering when rain arrives keeps
+                my dorm herbs alive through exam weeks.”
+              </blockquote>
+            </div>
+            <div class="caption">Sample Persona A · Balcony Herb Keeper (Preview Copy)</div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="stack stack--sm">
+              <span class="badge badge--neutral">Sample Placeholder · Indoor Collector</span>
+              <blockquote class="testimonial-card__quote">
+                “I appreciate a calm interface that treats plant logs like a field notebook instead
+                of noisy gamified badges.”
+              </blockquote>
+            </div>
+            <div class="caption">Sample Persona B · Tropical Foliage Keeper (Preview Copy)</div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="stack stack--sm">
+              <span class="badge badge--neutral">Sample Placeholder · Campus Club</span>
+              <blockquote class="testimonial-card__quote">
+                “Having quick leaf-photo checks alongside calm soil and light guides gives our
+                horticulture volunteers a faster first triage step.”
+              </blockquote>
+            </div>
+            <div class="caption">Sample Persona C · Botanical Club Coordinator (Preview Copy)</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Final CTA Section -->
+    <section id="get-started" class="section section--compact">
+      <div class="container" data-reveal>
+        <div class="cta-banner">
+          <div class="cta-banner__inner">
+            <div class="stack" style="max-width: 600px;">
+              <span class="eyebrow">Begin Your Digital Garden</span>
+              <h2 class="section-title">Bring quiet clarity to every leaf you care for.</h2>
+              <p class="lead">
+                Create your private Digital Garden, set smart weather-aware reminders, and explore
+                curated species care guides tailored to your home.
+              </p>
+            </div>
+
+            <div class="cluster">
+              <a class="btn btn--terracotta btn--lg" href="./pages/register.html">Create Digital Garden</a>
+              <a class="btn btn--secondary btn--lg" href="./pages/plant-library.html">Browse Plant Library</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 11. Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="stack stack--sm">
+          <a class="brand-link" href="#home" aria-label="FLORACARE back to top">
+            <span class="brand-wordmark__title" style="color: var(--color-ivory);">FLORACARE</span>
+          </a>
+          <p class="text-sm" style="color: var(--color-text-on-dark-muted); max-width: 340px;">
+            An editorial botanical care platform for intelligent plant schedules, weather-aware
+            stewardship, and calm plant health tracking.
+          </p>
+          <span class="caption" style="color: var(--color-sage);">
+            Mindful Botanical Stewardship
+          </span>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Platform</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#platform-intro">About</a></li>
+            <li><a class="footer-link" href="#features">Features</a></li>
+            <li><a class="footer-link" href="./pages/plant-doctor.html">Plant Doctor</a></li>
+            <li><a class="footer-link" href="./pages/plant-library.html">Plant Library</a></li>
+            <li><a class="footer-link" href="./pages/my-garden.html">My Garden</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Resources &amp; Legal</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="./pages/contact.html">Contact</a></li>
+            <li><a class="footer-link" href="./pages/privacy.html">Privacy Policy</a></li>
+            <li><a class="footer-link" href="./pages/terms.html">Terms</a></li>
+            <li><a class="footer-link" href="./pages/rescue.html">Plant Rescue Guide</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Community &amp; Account</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="./pages/community.html">Community &amp; Guides</a></li>
+            <li><a class="footer-link" href="./pages/growth-journal.html">Growth Journal</a></li>
+            <li><a class="footer-link" href="./pages/login.html">Member Login</a></li>
+            <li><a class="footer-link" href="./pages/register.html">Create Account</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>FLORACARE · Personal Botanical Care Platform</span>
+        <span>Designed for calm, healthier indoor &amp; balcony gardens</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+{
+  "classes": {
+    "Apple___Apple_scab": {
+      "plant": "Apple (Malus domestica)",
+      "problem": "Apple Scab",
+      "category": "fungal",
+      "symptoms": [
+        "Olive-green to dark velvety spots on upper leaf surfaces",
+        "Puckered, distorted, or yellowing leaves that drop prematurely"
+      ],
+      "causes": [
+        "Venturia inaequalis fungus overwintering on fallen leaves",
+        "Prolonged spring moisture and cool wet foliage"
+      ],
+      "solutions": [
+        "Prune crowded interior branches to improve airflow",
+        "Remove and dispose of fallen infected leaves away from compost",
+        "Apply protective copper or sulfur fungicide early in the wet season if severe"
+      ],
+      "prevention": [
+        "Water at soil level rather than wetting canopy",
+        "Rake and clear leaf litter every autumn"
+      ],
+      "expert_trigger": "Seek local extension advice if lesions spread onto young fruit or shoots across multiple trees."
+    },
+    "Apple___Black_rot": {
+      "plant": "Apple (Malus domestica)",
+      "problem": "Black Rot (Frogeye Leaf Spot)",
+      "category": "fungal",
+      "symptoms": [
+        "Purple-bordered circular spots with tan centers ('frogeye' pattern)",
+        "Progressive leaf yellowing and limb cankers"
+      ],
+      "causes": [
+        "Botryosphaeria obtusa fungus entering dead wood or pruning wounds"
+      ],
+      "solutions": [
+        "Prune out dead, cracked, or cankered twigs well below visible damage",
+        "Sanitize pruning shears between cuts"
+      ],
+      "prevention": [
+        "Remove mummified fruit left on branches",
+        "Maintain balanced fertility to avoid stressed bark"
+      ],
+      "expert_trigger": "Consult an arborist or agricultural officer if main trunk cankers are present."
+    },
+    "Apple___Cedar_apple_rust": {
+      "plant": "Apple (Malus domestica)",
+      "problem": "Cedar Apple Rust",
+      "category": "fungal",
+      "symptoms": [
+        "Bright yellow-orange spots on upper leaves that deepen with tiny black dots",
+        "Raised tube-like structures on leaf undersides"
+      ],
+      "causes": [
+        "Gymnosporangium juniperi-virginianae fungus alternating between junipers and apples"
+      ],
+      "solutions": [
+        "Remove nearby juniper galls in late winter when safe",
+        "Remove heavily spotted leaves early"
+      ],
+      "prevention": [
+        "Choose rust-resistant apple cultivars for future plantings"
+      ],
+      "expert_trigger": "Contact a horticulturist if severe defoliation threatens young sapling survival."
+    },
+    "Grape___Black_rot": {
+      "plant": "Grapevine (Vitis vinifera)",
+      "problem": "Grape Black Rot",
+      "category": "fungal",
+      "symptoms": [
+        "Reddish-brown circular leaf spots with dark borders and tiny black fruiting bodies",
+        "Shriveled, hard black berries if untreated"
+      ],
+      "causes": [
+        "Guignardia bidwellii fungus thriving in warm, humid rainy spells"
+      ],
+      "solutions": [
+        "Remove infected leaves and shriveled grape clusters immediately",
+        "Open canopy shoots to speed morning leaf drying"
+      ],
+      "prevention": [
+        "Clear overwintered tendrils and mummies before bud break"
+      ],
+      "expert_trigger": "Seek viticulture extension guidance if cluster loss exceeds 10%."
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "plant": "Bell Pepper (Capsicum annuum)",
+      "problem": "Bacterial Leaf Spot",
+      "category": "bacterial",
+      "symptoms": [
+        "Small water-soaked spots that turn dark brown or black with yellow halos",
+        "Shot-hole appearance or early leaf drop"
+      ],
+      "causes": [
+        "Xanthomonas bacteria spread by rain splash, overhead watering, or contaminated tools"
+      ],
+      "solutions": [
+        "Stop overhead watering immediately and avoid handling wet foliage",
+        "Isolate affected potted plants and remove severely spotted leaves",
+        "Copper bactericide sprays may slow spread in early stages"
+      ],
+      "prevention": [
+        "Use certified disease-free seed and disinfect stakes between seasons",
+        "Mulch soil surface to stop soil splash"
+      ],
+      "expert_trigger": "Seek inspection if fruit develops raised scabby lesions across multiple plants."
+    },
+    "Potato___Early_blight": {
+      "plant": "Potato (Solanum tuberosum)",
+      "problem": "Early Blight",
+      "category": "fungal",
+      "symptoms": [
+        "Dark brown spots with concentric 'target-board' rings on older lower leaves",
+        "Surrounding yellow halo spreading upward"
+      ],
+      "causes": [
+        "Alternaria solani fungus favored by warm humid days and stressed foliage"
+      ],
+      "solutions": [
+        "Prune infected lower leaves and keep soil evenly moist without wetting foliage",
+        "Apply potassium-balanced nutrition to strengthen tissue"
+      ],
+      "prevention": [
+        "Rotate solanaceous crops away from the same bed for 2–3 years"
+      ],
+      "expert_trigger": "Consult an agronomist if stem lesions appear or tubers show sunken dark rot."
+    },
+    "Potato___Late_blight": {
+      "plant": "Potato (Solanum tuberosum)",
+      "problem": "Late Blight",
+      "category": "fungal",
+      "symptoms": [
+        "Irregular dark water-soaked patches rapidly turning brown-black",
+        "White cottony spore growth under leaves in humid air"
+      ],
+      "causes": [
+        "Phytophthora infestans oomycete spreading rapidly in cool, wet conditions"
+      ],
+      "solutions": [
+        "Quarantine and remove heavily infected plants promptly to protect neighboring crops",
+        "Avoid composting infected material"
+      ],
+      "prevention": [
+        "Space rows widely for rapid drying and inspect regularly during cool wet weather"
+      ],
+      "expert_trigger": "Seek agricultural inspection promptly—late blight spreads rapidly across gardens and farms."
+    },
+    "Tomato___Bacterial_spot": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Bacterial Spot",
+      "category": "bacterial",
+      "symptoms": [
+        "Tiny dark greasy spots on leaves and stems that coalesce into dead patches",
+        "Yellowing around margins"
+      ],
+      "causes": [
+        "Xanthomonas species transmitted via splashing water and infected plant debris"
+      ],
+      "solutions": [
+        "Remove badly affected lower leaves with sanitized shears",
+        "Switch strictly to base/drip watering"
+      ],
+      "prevention": [
+        "Avoid working among wet plants and rotate tomato beds"
+      ],
+      "expert_trigger": "Seek expert advice if stems blacken or fruit shows widespread scabby spots."
+    },
+    "Tomato___Early_blight": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Early Blight",
+      "category": "fungal",
+      "symptoms": [
+        "Brown concentric target-ring lesions starting on oldest lower leaves",
+        "Gradual yellowing and leaf drop"
+      ],
+      "causes": [
+        "Alternaria linariae/solani fungus splashed from soil onto lower foliage"
+      ],
+      "solutions": [
+        "Prune lowest 20–30 cm of leaves and mulch soil surface",
+        "Water roots directly in the morning"
+      ],
+      "prevention": [
+        "Stake or cage plants to lift foliage off soil",
+        "Rotate out of tomato/potato soil annually"
+      ],
+      "expert_trigger": "Contact a local extension specialist if stem collars rot near soil level."
+    },
+    "Tomato___Late_blight": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Late Blight",
+      "category": "fungal",
+      "symptoms": [
+        "Large dark gray-green water-soaked blotches on leaves and stems",
+        "Fine pale fungal fuzz on leaf undersides during damp weather"
+      ],
+      "causes": [
+        "Phytophthora infestans airborne spores active in cool moist weather"
+      ],
+      "solutions": [
+        "Isolate or remove infected plants immediately and bag debris for trash disposal",
+        "Keep remaining plants dry and well ventilated"
+      ],
+      "prevention": [
+        "Avoid overhead irrigation and monitor cool rainy forecasts closely"
+      ],
+      "expert_trigger": "Seek prompt expert confirmation because late blight can devastate neighborhood tomatoes within days."
+    },
+    "Tomato___Leaf_Mold": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Leaf Mold",
+      "category": "fungal",
+      "symptoms": [
+        "Pale yellow spots on upper leaf surfaces",
+        "Olive-green to velvety gray-purple mold directly underneath"
+      ],
+      "causes": [
+        "Passalora fulva thriving under high humidity (>85%) and stagnant greenhouse air"
+      ],
+      "solutions": [
+        "Increase greenhouse or indoor ventilation and reduce relative humidity",
+        "Trim dense interior leaves to restore airflow"
+      ],
+      "prevention": [
+        "Water early in the day and space plants generously"
+      ],
+      "expert_trigger": "Consult an extension officer if mold spreads to blossoms or fruit."
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Septoria Leaf Spot",
+      "category": "fungal",
+      "symptoms": [
+        "Numerous small circular spots with dark borders and tan/gray centers",
+        "Tiny black specks in spot centers"
+      ],
+      "causes": [
+        "Septoria lycopersici spores splashed from soil onto lower foliage"
+      ],
+      "solutions": [
+        "Remove infected lower leaves and apply organic mulch beneath plants",
+        "Disinfect stakes and hands after handling"
+      ],
+      "prevention": [
+        "Practice 3-year crop rotation and clear all tomato debris after harvest"
+      ],
+      "expert_trigger": "Seek guidance if defoliation advances halfway up the main stem before fruiting."
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Two-Spotted Spider Mite Damage",
+      "category": "pest_or_visible_problem",
+      "symptoms": [
+        "Fine yellow stippling across upper leaf surfaces",
+        "Delicate webbing on undersides and curled bronzed leaves"
+      ],
+      "causes": [
+        "Tetranychus urticae sap-feeding mites multiplying in hot, dry, dusty conditions"
+      ],
+      "solutions": [
+        "Rinse leaf undersides thoroughly with a gentle stream of water",
+        "Apply insecticidal soap or neem oil targeting leaf undersides every 5–7 days"
+      ],
+      "prevention": [
+        "Maintain adequate soil moisture and ambient humidity during heatwaves"
+      ],
+      "expert_trigger": "Consult a horticulturist if webbing persists across multiple plants after two treatments."
+    },
+    "Tomato___Target_Spot": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Target Spot",
+      "category": "fungal",
+      "symptoms": [
+        "Small necrotic spots expanding with faint concentric rings and yellowing margins"
+      ],
+      "causes": [
+        "Corynespora cassiicola fungus favored by warm humid weather"
+      ],
+      "solutions": [
+        "Prune dense lower foliage and water strictly at the root zone"
+      ],
+      "prevention": [
+        "Maintain wide plant spacing and remove crop residue"
+      ],
+      "expert_trigger": "Seek agricultural extension help if lesions appear on green fruit."
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Yellow Leaf Curl Virus (TYLCV)",
+      "category": "viral",
+      "symptoms": [
+        "Upward cupping and curling of young leaves",
+        "Yellowing leaf margins and severely stunted shoot growth"
+      ],
+      "causes": [
+        "Begomovirus transmitted primarily by silverleaf whiteflies (Bemisia tabaci)"
+      ],
+      "solutions": [
+        "Isolate infected plants—viral infections cannot be cured with fungicides",
+        "Control whitefly vectors using yellow sticky traps or insecticidal soap"
+      ],
+      "prevention": [
+        "Screen greenhouse vents, inspect transplants closely, and plant TYLCV-resistant varieties"
+      ],
+      "expert_trigger": "Consult an agricultural extension lab to confirm viral infection before discarding high-value crops."
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "plant": "Tomato (Solanum lycopersicum)",
+      "problem": "Tomato Mosaic Virus (ToMV)",
+      "category": "viral",
+      "symptoms": [
+        "Light and dark green mottled mosaic patterning on leaves",
+        "Fern-like narrowed or distorted leaflets"
+      ],
+      "causes": [
+        "Tobamovirus spread mechanically by hands, pruning tools, and contaminated seed"
+      ],
+      "solutions": [
+        "Quarantine affected plants and sanitize tools thoroughly with 10% milk or bleach solution",
+        "Wash hands with soap before touching healthy plants"
+      ],
+      "prevention": [
+        "Never smoke near solanaceous crops and buy virus-tested seed"
+      ],
+      "expert_trigger": "Seek lab confirmation if mosaic patterns appear across seedlings."
+    },
+    "Squash___Powdery_mildew": {
+      "plant": "Squash / Cucurbit (Cucurbita)",
+      "problem": "Powdery Mildew",
+      "category": "fungal",
+      "symptoms": [
+        "Powdery white chalk-like spots on upper and lower leaf surfaces",
+        "Eventual leaf yellowing and premature drying"
+      ],
+      "causes": [
+        "Podosphaera xanthii fungus spreading via windborne spores in warm, shaded canopies"
+      ],
+      "solutions": [
+        "Remove heavily coated leaves and avoid crowding",
+        "Use horticultural sulfur or potassium bicarbonate spray early"
+      ],
+      "prevention": [
+        "Plant in full sun with generous spacing and mildew-resistant varieties"
+      ],
+      "expert_trigger": "Consult a horticulturist if young plants wilt before setting fruit."
+    }
+  },
+  "category_defaults": {
+    "healthy": {
+      "symptoms": [
+        "Uniform natural leaf color without spreading necrotic patches or powdery residue"
+      ],
+      "causes": [
+        "No active foliar disease detected above uncertainty thresholds"
+      ],
+      "solutions": [
+        "Continue attentive watering, balanced light exposure, and periodic leaf checks"
+      ],
+      "prevention": [
+        "Keep foliage dry during watering and inspect leaf undersides biweekly"
+      ],
+      "expert_trigger": "If root droop or sudden leaf drop occurs despite green foliage, check soil drainage or consult a specialist."
+    },
+    "fungal": {
+      "symptoms": [
+        "Distinct spots, concentric rings, powdery coating, or moldy patches on leaf tissue"
+      ],
+      "causes": [
+        "Fungal spores thriving in damp foliage, poor airflow, or splashed soil"
+      ],
+      "solutions": [
+        "Isolate the plant from neighbors and trim heavily affected leaves cleanly",
+        "Improve air circulation and water strictly at the base of the plant"
+      ],
+      "prevention": [
+        "Avoid evening overhead watering and remove fallen dead leaves promptly"
+      ],
+      "expert_trigger": "Seek botanical inspection if lesions rapidly advance up stems or spread to neighboring plants."
+    },
+    "bacterial": {
+      "symptoms": [
+        "Water-soaked dark spots often ringed by yellow halos or crisp margins"
+      ],
+      "causes": [
+        "Bacteria transferred via splashing water, contaminated tools, or minor leaf wounds"
+      ],
+      "solutions": [
+        "Stop misting or overhead watering immediately",
+        "Remove affected leaves and sterilize shears with 70% isopropyl alcohol"
+      ],
+      "prevention": [
+        "Keep leaves dry and avoid handling plants when wet"
+      ],
+      "expert_trigger": "Seek expert diagnosis if stem ooze, wilting, or systemic collapse develops."
+    },
+    "viral": {
+      "symptoms": [
+        "Mottled light/dark mosaic patterns, puckering, upward leaf curl, or stunted new shoots"
+      ],
+      "causes": [
+        "Plant virus spread by sap-sucking insects (whiteflies, aphids) or unsterilized tools"
+      ],
+      "solutions": [
+        "Isolate affected plants immediately—chemical fungicides do not treat viruses",
+        "Monitor and manage insect vectors and sanitize tools carefully"
+      ],
+      "prevention": [
+        "Quarantine newly acquired plants for 14 days and control sap-feeding pests early"
+      ],
+      "expert_trigger": "Contact a university plant clinic or extension agent for confirmation before culling."
+    },
+    "pest_or_visible_problem": {
+      "symptoms": [
+        "Stippling, fine webbing, chewed margins, or localized scorching"
+      ],
+      "causes": [
+        "Foliar pests (spider mites, aphids, thrips) or environmental stress"
+      ],
+      "solutions": [
+        "Inspect leaf undersides with magnification and wipe or rinse pests cleanly",
+        "Consider targeted insecticidal soap if live pests are present"
+      ],
+      "prevention": [
+        "Inspect new plants before placing beside existing houseplants"
+      ],
+      "expert_trigger": "Consult a specialist if infestations persist across repeated gentle treatments."
+    }
+  }
+}

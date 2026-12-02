@@ -1,0 +1,38 @@
+# FLORACARE Plant Disease Classification Config (PlantVillage + Real-World Validation)
+experiment:
+  name: floracare_mobilenetv3_plantvillage
+  framework: pytorch
+  backbone: mobilenet_v3_large  # Supported: mobilenet_v3_large, mobilenet_v3_small, efficientnet_b0
+  pretrained: true
+  seed: 42
+
+data:
+  plantvillage_dir: ai/data/plantvillage
+  real_world_val_dir: ai/data/real_world_val
+  splits_manifest: ai/models/checkpoints/splits_manifest.json
+  image_size: 224
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  batch_size: 32
+  num_workers: 2
+
+training:
+  warmup_epochs: 3
+  finetune_epochs: 12
+  warmup_lr: 0.001
+  finetune_lr: 0.0002
+  weight_decay: 0.0001
+  label_smoothing: 0.08
+
+calibration_and_ood:
+  confidence_threshold: 0.58
+  normalized_entropy_threshold: 0.65
+  min_margin_threshold: 0.12
+
+artifacts:
+  checkpoint_dir: ai/models/checkpoints
+  best_weights_file: plant_disease_model.pt
+  class_map_file: class_indices.json
+  metadata_file: model_metadata.json
+  evaluation_report_file: evaluation_report.json

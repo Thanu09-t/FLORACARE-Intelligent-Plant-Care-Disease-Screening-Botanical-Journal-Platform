@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community &amp; Knowledge Centre — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html#home">Home</a></li>
+          <li><a class="nav-link" href="../index.html#features">Features</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link is-active" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--ghost btn--sm" href="./login.html">Login</a>
+        <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="../index.html#home">Home</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-library.html">Plant Library</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./community.html">Community</a></li>
+          </ul>
+        </nav>
+        <div class="cluster">
+          <a class="btn btn--secondary btn--sm" href="./login.html">Login</a>
+          <a class="btn btn--primary btn--sm" href="./register.html">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="community-root" class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Home</a><span>/</span><span>Community &amp; Knowledge Centre</span>
+        </nav>
+        <div class="section-header section-header--split" style="margin-bottom: 0;">
+          <div class="stack stack--sm">
+            <span class="eyebrow">Fellow Gardeners &amp; Horticulture Guides</span>
+            <h1 class="display-title">Community &amp; Knowledge Centre</h1>
+            <p class="lead" style="max-width: 720px;">
+              Share plant care wins, troubleshoot pests with fellow growers, vote on helpful answers,
+              and browse evidence-grounded botanical guides.
+            </p>
+          </div>
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn is-active" data-community-tab="feed" role="tab" aria-selected="true">Gardening Community</button>
+            <button type="button" class="tab-btn" data-community-tab="guides" role="tab" aria-selected="false">Knowledge Centre</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- Tab 1: Authenticated Gardening Community -->
+        <div id="tab-panel-feed" class="stack stack--lg">
+          <div id="community-auth-gate" class="callout callout--terracotta" hidden>
+            <div class="cluster" style="justify-content: space-between; width: 100%;">
+              <span>
+                <strong>Member-Only Gardening Community:</strong> Sign in to read discussions, ask plant care questions,
+                share photos, vote on helpful advice, and reply to fellow growers.
+              </span>
+              <div class="cluster">
+                <a class="btn btn--secondary btn--sm" href="./register.html">Create Account</a>
+                <a class="btn btn--primary btn--sm" href="./login.html?next=/pages/community.html">Sign In</a>
+              </div>
+            </div>
+          </div>
+
+          <div id="community-workspace" class="community-layout" hidden>
+            <div class="stack stack--lg">
+              <!-- Search & Topic Filter -->
+              <div class="garden-toolbar" role="search">
+                <div class="form-group">
+                  <label class="form-label" for="community-search">Search Discussions</label>
+                  <input id="community-search" class="form-input" type="search" placeholder="Search species, symptoms, or advice..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="community-topic-filter">Topic</label>
+                  <select id="community-topic-filter" class="form-select">
+                    <option value="all">All topics</option>
+                    <option value="question">Questions</option>
+                    <option value="care_tip">Care Tips</option>
+                    <option value="recovery_story">Recovery Stories</option>
+                    <option value="pest_help">Pest Help</option>
+                    <option value="plant_swap">Plant Swaps &amp; Propagation</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Posts Feed -->
+              <div id="community-posts-feed" class="stack">
+                <p class="text-sm">Loading community discussions...</p>
+              </div>
+            </div>
+
+            <!-- Composer Sidebar -->
+            <aside class="card">
+              <div class="card__body stack">
+                <h2 class="card-title">Start a Discussion</h2>
+                <form id="community-post-form" class="form-stack">
+                  <div class="form-group">
+                    <label class="form-label" for="cp-topic">Topic</label>
+                    <select id="cp-topic" class="form-select">
+                      <option value="question">Ask a Question</option>
+                      <option value="care_tip">Share a Care Tip</option>
+                      <option value="recovery_story">Plant Recovery Story</option>
+                      <option value="pest_help">Pest / Spot Help</option>
+                      <option value="plant_swap">Propagation &amp; Swap</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cp-species">Plant / Species Tag (Optional)</label>
+                    <input id="cp-species" class="form-input" type="text" placeholder="e.g. Monstera deliciosa" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cp-title">Title *</label>
+                    <input id="cp-title" class="form-input" type="text" placeholder="Concise headline..." required minlength="3" maxlength="180" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cp-body">Details *</label>
+                    <textarea id="cp-body" class="form-textarea" placeholder="Describe lighting, soil, watering schedule, or what worked..." required minlength="5"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cp-image">Attach Plant Photo (Optional)</label>
+                    <input id="cp-image" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" />
+                  </div>
+
+                  <button type="submit" class="btn btn--primary" id="cp-submit-btn">
+                    <span class="btn__spinner" aria-hidden="true"></span>
+                    <span class="btn__label">Publish Post</span>
+                  </button>
+                </form>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Tab 2: Knowledge Centre -->
+        <div id="tab-panel-guides" class="stack stack--lg" hidden>
+          <div class="garden-toolbar">
+            <div class="form-group">
+              <label class="form-label" for="guide-search">Filter Knowledge Centre</label>
+              <input id="guide-search" class="form-input" type="search" placeholder="e.g. watering, pet safety, photo..." />
+            </div>
+            <div class="cluster" style="align-self: end;">
+              <a class="btn btn--secondary btn--sm" href="./plant-library.html">Browse Plant Library</a>
+              <a class="btn btn--terracotta btn--sm" href="./rescue.html">Open Rescue Playbooks</a>
+            </div>
+          </div>
+
+          <div id="knowledge-guides-grid" class="grid grid--2">
+            <p class="text-sm">Loading horticultural guides...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Community &amp; Knowledge Centre</span>
+        <div class="cluster">
+          <a class="footer-link" href="../index.html">Home</a>
+          <a class="footer-link" href="./plant-library.html">Plant Library</a>
+          <a class="footer-link" href="./plant-doctor.html">AI Plant Doctor</a>
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

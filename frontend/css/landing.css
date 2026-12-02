@@ -1,0 +1,469 @@
+/* ==========================================================================
+   FLORACARE Landing Page & Placeholder Route Styles
+   Editorial hero framing, interactive showcases, scroll reveal, and CTA bands.
+   ========================================================================== */
+
+/* Subtle progressive scroll reveal (only active when JS adds .has-reveal) */
+.has-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 520ms var(--ease-botanical), transform 520ms var(--ease-botanical);
+}
+
+.has-reveal [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-reveal [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero Section
+   -------------------------------------------------------------------------- */
+.landing-hero {
+  position: relative;
+  padding-block: var(--space-10) var(--space-16);
+}
+
+.landing-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.landing-hero__pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-2);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.landing-hero__pillar-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--color-evergreen);
+}
+
+.landing-hero__visual {
+  position: relative;
+}
+
+.botanical-frame {
+  position: relative;
+  padding: var(--space-3);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.botanical-frame__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.botanical-frame__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.botanical-detail-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-evergreen);
+}
+
+.botanical-frame__floating-note {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (min-width: 768px) {
+  .landing-hero {
+    padding-block: var(--space-16) var(--space-20);
+  }
+
+  .landing-hero__pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Platform Introduction
+   -------------------------------------------------------------------------- */
+.intro-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+}
+
+.intro-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.intro-list__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-sage-soft);
+  color: var(--color-forest);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. AI Plant Doctor Showcase
+   -------------------------------------------------------------------------- */
+.doctor-showcase {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.upload-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--color-ivory);
+  border: 1.5px dashed var(--color-sage);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration-fast) var(--ease-botanical),
+    background-color var(--duration-fast) var(--ease-botanical);
+}
+
+.upload-dropzone.is-dragover {
+  border-color: var(--color-forest);
+  background-color: var(--color-bg-sage-wash);
+}
+
+.upload-dropzone__preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-cream);
+}
+
+.upload-dropzone__preview img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.upload-dropzone__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-cream);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.doctor-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border-subtle);
+}
+
+@media (min-width: 1024px) {
+  .doctor-showcase {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Smart Care Calendar Showcase
+   -------------------------------------------------------------------------- */
+.calendar-shell {
+  padding: var(--space-6);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tab-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.tab-btn {
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-botanical),
+    color var(--duration-fast) var(--ease-botanical);
+}
+
+.tab-btn:hover {
+  color: var(--color-evergreen);
+}
+
+.tab-btn[aria-selected="true"] {
+  background-color: var(--color-forest);
+  color: var(--color-ivory);
+}
+
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block: var(--space-5);
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-cream);
+  font-size: var(--text-xs);
+}
+
+.calendar-day--active {
+  background-color: var(--color-sage-soft);
+  border-color: var(--color-sage);
+  color: var(--color-evergreen);
+  font-weight: 600;
+}
+
+.care-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.care-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-cream);
+}
+
+.care-task__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 639px) {
+  .calendar-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. How It Works (4 Steps)
+   -------------------------------------------------------------------------- */
+.step-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.step-card__num {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+
+/* --------------------------------------------------------------------------
+   6. Testimonials (Clearly Marked Development Samples)
+   -------------------------------------------------------------------------- */
+.testimonial-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.testimonial-card__quote {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-evergreen);
+}
+
+/* --------------------------------------------------------------------------
+   7. Final Evergreen CTA Banner
+   -------------------------------------------------------------------------- */
+.cta-banner {
+  padding: var(--space-12) var(--space-6);
+  background-color: var(--color-evergreen);
+  color: var(--color-ivory);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(168, 185, 160, 0.28);
+  box-shadow: var(--shadow-lg);
+}
+
+.cta-banner__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.cta-banner .eyebrow {
+  color: var(--color-sage-soft);
+}
+
+.cta-banner .section-title {
+  color: var(--color-ivory);
+}
+
+.cta-banner .lead {
+  color: var(--color-text-on-dark-muted);
+}
+
+@media (min-width: 900px) {
+  .cta-banner {
+    padding: var(--space-16) var(--space-12);
+  }
+
+  .cta-banner__inner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Placeholder Sub-Pages
+   -------------------------------------------------------------------------- */
+.page-banner {
+  padding-block: var(--space-12) var(--space-10);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--color-ivory);
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.breadcrumb a {
+  text-decoration: none;
+  color: var(--color-forest);
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}

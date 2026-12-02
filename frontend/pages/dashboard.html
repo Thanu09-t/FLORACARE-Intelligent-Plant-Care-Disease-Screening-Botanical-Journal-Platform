@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./profile.html">Profile</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./my-garden.html">My Garden</a>
+        <button type="button" class="btn btn--ghost btn--sm" id="dashboard-logout-btn">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Logout</span>
+        </button>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link is-active" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link" href="./care-calendar.html">Care Calendar</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./profile.html">Profile Settings</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Dashboard Header -->
+    <section id="dashboard-root" class="page-banner">
+      <div class="container">
+        <div class="section-header section-header--split" style="margin-bottom: var(--space-6);">
+          <div class="cluster" style="gap: var(--space-5);">
+            <div class="avatar-preview" id="dashboard-avatar">FC</div>
+            <div class="stack stack--sm">
+              <span class="eyebrow">Member Conservatory</span>
+              <h1 class="section-title" id="dashboard-greeting">Loading your garden...</h1>
+              <p class="text-sm" id="dashboard-meta">Verifying active session...</p>
+            </div>
+          </div>
+
+          <a class="btn btn--secondary btn--sm" href="./profile.html">Account &amp; Weather Location</a>
+        </div>
+
+        <!-- Quick-Action Buttons -->
+        <div class="quick-actions" aria-label="Quick actions">
+          <a class="btn btn--primary" href="./my-garden.html?action=add">Add Plant</a>
+          <a class="btn btn--terracotta" href="./plant-doctor.html">Diagnose Plant</a>
+          <a class="btn btn--sage" href="./care-calendar.html">View Reminders</a>
+          <a class="btn btn--secondary" href="./growth-journal.html">Growth Journal</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics & Overview -->
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- KPI Cards -->
+        <div class="dashboard-kpis">
+          <article class="kpi-card">
+            <span class="caption">Total Plants</span>
+            <strong class="kpi-card__value" id="stat-total-plants">0</strong>
+            <span class="text-sm">In your garden</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="caption">Healthy Plants</span>
+            <strong class="kpi-card__value" id="stat-healthy-plants">0</strong>
+            <span class="text-sm">Thriving condition</span>
+          </article>
+
+          <article class="kpi-card kpi-card--terracotta">
+            <span class="caption">Overdue Reminders</span>
+            <strong class="kpi-card__value" id="stat-overdue-tasks">0</strong>
+            <span class="text-sm">Needs care soon</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="caption">Requiring Attention</span>
+            <strong class="kpi-card__value" id="stat-attention-plants">0</strong>
+            <span class="text-sm">Health follow-up</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="caption">Weekly Care Progress</span>
+            <strong class="kpi-card__value" id="stat-weekly-pct">0%</strong>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="weekly-progress-fill"></div>
+            </div>
+            <span class="caption" id="stat-weekly-sub">Checking schedule...</span>
+          </article>
+        </div>
+
+        <!-- Upcoming & Overdue Reminders -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Upcoming Care Tasks</h2>
+                <a class="text-link text-sm" href="./care-calendar.html">View Reminders</a>
+              </div>
+              <div id="dashboard-upcoming-list" class="activity-list">
+                <p class="text-sm">Loading upcoming care tasks...</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Overdue Reminders</h2>
+                <a class="text-link text-sm" href="./care-calendar.html">Catch Up</a>
+              </div>
+              <div id="dashboard-overdue-list" class="activity-list">
+                <p class="text-sm">Checking overdue reminders...</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Recently Added Plants + Weather Summary -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Recently Added Plants</h2>
+                <a class="text-link text-sm" href="./my-garden.html">Open My Garden</a>
+              </div>
+              <div id="dashboard-recent-plants" class="activity-list">
+                <p class="text-sm">Loading your plants...</p>
+              </div>
+            </div>
+          </article>
+
+          <aside class="weather-card">
+            <div class="stack stack--sm">
+              <span class="eyebrow">Weather Summary</span>
+              <h2 class="card-title">Local Care Forecast</h2>
+            </div>
+            <div id="dashboard-weather-body" class="stack">
+              <p class="text-sm">Checking local forecast...</p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Recent Plant Diagnoses + Plant Health Summaries -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Recent Plant Diagnoses</h2>
+                <a class="text-link text-sm" href="./diagnosis-history.html">Diagnosis History</a>
+              </div>
+              <div id="dashboard-diagnoses-list" class="activity-list">
+                <p class="text-sm">Loading recent diagnoses...</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body">
+              <div class="card__header">
+                <h2 class="card-title">Plant Health Summaries</h2>
+                <a class="text-link text-sm" href="./rescue.html">Rescue Mode</a>
+              </div>
+              <div id="dashboard-reports-list" class="activity-list">
+                <p class="text-sm">Loading plant health notes...</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Protected Member Dashboard</span>
+        <div class="cluster">
+          <a class="footer-link" href="../index.html">Home</a>
+          <a class="footer-link" href="./my-garden.html">My Garden</a>
+          <a class="footer-link" href="./profile.html">Profile</a>
+          <a class="footer-link" href="./privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

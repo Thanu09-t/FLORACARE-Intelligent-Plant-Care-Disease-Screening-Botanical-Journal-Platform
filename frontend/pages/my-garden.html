@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Garden — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link is-active" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link" href="./profile.html">Profile</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./dashboard.html">Dashboard</a>
+        <a class="btn btn--primary btn--sm" href="./profile.html">Profile</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link" href="./care-calendar.html">Care Calendar</a></li>
+            <li><a class="mobile-drawer__link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+            <li><a class="mobile-drawer__link" href="./profile.html">Profile</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="section-header section-header--split" style="margin-bottom: 0;">
+          <div class="stack stack--sm">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="./dashboard.html">Dashboard</a><span>/</span><span>My Garden</span>
+            </nav>
+            <span class="eyebrow">Private Botanical Collection</span>
+            <h1 class="display-title">My Garden</h1>
+            <p class="lead" style="max-width: 620px;">
+              Register, search, filter, and organize your personal indoor and outdoor plants. Every
+              record and photograph belongs strictly to your account.
+            </p>
+          </div>
+          <div class="cluster">
+            <span class="badge badge--sage" id="garden-plant-count">0 plants</span>
+            <button type="button" class="btn btn--primary" id="open-add-plant-btn">Add New Plant</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- Search, Filter & Sort Toolbar -->
+        <div class="garden-toolbar" role="search">
+          <div class="form-group">
+            <label class="form-label" for="garden-search">Search Plants</label>
+            <input id="garden-search" class="form-input" type="search" placeholder="Name, species, or room..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="garden-category">Category</label>
+            <select id="garden-category" class="form-select">
+              <option value="all">All categories</option>
+              <option value="foliage">Foliage</option>
+              <option value="flowering">Flowering</option>
+              <option value="succulent">Succulent</option>
+              <option value="herb">Herb</option>
+              <option value="fern">Fern</option>
+              <option value="tree">Tree</option>
+              <option value="climbing">Climbing</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="garden-environment">Placement</label>
+            <select id="garden-environment" class="form-select">
+              <option value="all">Indoor &amp; Outdoor</option>
+              <option value="indoor">Indoor</option>
+              <option value="outdoor">Outdoor</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="garden-sort">Sort By</label>
+            <select id="garden-sort" class="form-select">
+              <option value="name_asc">Name (A → Z)</option>
+              <option value="name_desc">Name (Z → A)</option>
+              <option value="health">Health Status Priority</option>
+              <option value="newest">Recently Added</option>
+            </select>
+          </div>
+
+          <a class="btn btn--secondary" href="./care-calendar.html">Care Calendar</a>
+        </div>
+
+        <!-- Plant Cards Grid -->
+        <div id="garden-plant-grid" class="plant-grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Plant Modal -->
+  <div id="plant-form-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="plant-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="plant-modal-title" class="subsection-title">Add a New Plant</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-plant-modal aria-label="Close modal">Close</button>
+      </div>
+
+      <form id="plant-form" class="form-stack" novalidate>
+        <input id="plant-editing-id" type="hidden" />
+
+        <div class="avatar-uploader">
+          <div class="avatar-preview" style="border-radius: var(--radius-md); width: 112px; height: 84px;">
+            <img id="plant-photo-preview" src="../assets/images/botanical-plate-specimen.svg" alt="Plant preview" />
+          </div>
+          <div class="stack stack--sm">
+            <label class="form-label" for="plant-photo-input">Plant Photograph (Optional)</label>
+            <input id="plant-photo-input" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" />
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group" data-field="name">
+            <label class="form-label" for="plant-name">Plant Name *</label>
+            <input id="plant-name" class="form-input" type="text" placeholder="e.g. Living Room Monstera" required />
+            <span class="form-feedback" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-species">Species</label>
+            <input id="plant-species" class="form-input" type="text" placeholder="e.g. Monstera deliciosa" />
+          </div>
+        </div>
+
+        <div class="grid grid--3">
+          <div class="form-group">
+            <label class="form-label" for="plant-category">Plant Category</label>
+            <select id="plant-category" class="form-select">
+              <option value="foliage">Foliage</option>
+              <option value="flowering">Flowering</option>
+              <option value="succulent">Succulent</option>
+              <option value="herb">Herb</option>
+              <option value="fern">Fern</option>
+              <option value="tree">Tree</option>
+              <option value="climbing">Climbing</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-environment">Indoor or Outdoor</label>
+            <select id="plant-environment" class="form-select">
+              <option value="indoor">Indoor</option>
+              <option value="outdoor">Outdoor</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-acquired-date">Date Planted / Purchased</label>
+            <input id="plant-acquired-date" class="form-input" type="date" />
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="plant-location">Location in Home / Garden</label>
+            <input id="plant-location" class="form-input" type="text" placeholder="e.g. East Window Shelf" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-sunlight">Sunlight Conditions</label>
+            <select id="plant-sunlight" class="form-select">
+              <option value="bright_indirect">Bright indirect light</option>
+              <option value="full_sun">Full sun (6+ hrs)</option>
+              <option value="partial_shade">Partial shade</option>
+              <option value="low_light">Low / filtered light</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="plant-soil">Soil Type</label>
+            <input id="plant-soil" class="form-input" type="text" placeholder="e.g. Chunky well-draining aroid mix" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-health-status">Current Health Status</label>
+            <select id="plant-health-status" class="form-select">
+              <option value="healthy">Healthy</option>
+              <option value="needs_attention">Needs Attention</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="plant-watering-pref">Watering Preferences</label>
+            <input
+              id="plant-watering-pref"
+              class="form-input"
+              type="text"
+              value="Moderate — water when top 3–5 cm feel dry"
+            />
+          </div>
+
+          <div class="form-group" data-field="watering_frequency_days">
+            <label class="form-label" for="plant-watering-days">Watering Interval (Days) *</label>
+            <input id="plant-watering-days" class="form-input" type="number" min="1" max="90" value="7" required />
+            <span class="form-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="form-group">
+            <label class="form-label" for="plant-pot-size">Pot / Container Size</label>
+            <select id="plant-pot-size" class="form-select">
+              <option value="small">Small pot (&lt; 15 cm)</option>
+              <option value="medium" selected>Medium container (15–28 cm)</option>
+              <option value="large">Large container (&gt; 28 cm)</option>
+              <option value="in_ground">In-ground bed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plant-soil-moisture">Current Soil Moisture Note</label>
+            <input id="plant-soil-moisture" class="form-input" type="text" placeholder="e.g. Top 4 cm slightly dry, draining well" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="plant-notes">Additional Notes</label>
+          <textarea id="plant-notes" class="form-textarea" placeholder="Repotting history, fertilizer sensitivity, observation notes..."></textarea>
+        </div>
+
+        <div class="cluster">
+          <button type="submit" class="btn btn--primary btn--lg" id="plant-save-btn">
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">Save Plant</span>
+          </button>
+          <button type="button" class="btn btn--secondary" data-close-plant-modal>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-plant-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+    <div class="modal-panel modal-panel--sm stack">
+      <div class="modal-header" style="margin-bottom: 0;">
+        <h2 id="delete-modal-title" class="card-title">Remove Plant?</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-delete-modal>Close</button>
+      </div>
+      <p class="text-sm">
+        Are you sure you want to permanently remove <strong id="delete-plant-name">this plant</strong>,
+        along with its care reminders and photographs?
+      </p>
+      <div class="cluster">
+        <button type="button" class="btn btn--terracotta" id="confirm-delete-plant-btn">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Delete Plant</span>
+        </button>
+        <button type="button" class="btn btn--secondary" data-close-delete-modal>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · My Garden Collection</span>
+        <div class="cluster">
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="./care-calendar.html">Care Calendar</a>
+          <a class="footer-link" href="../index.html">Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

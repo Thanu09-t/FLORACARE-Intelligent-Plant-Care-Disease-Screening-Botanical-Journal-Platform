@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth Tracker &amp; Digital Journal — FLORACARE</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/floracare-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container nav-bar">
+      <a class="brand-link" href="../index.html#home" aria-label="FLORACARE home">
+        <img class="brand-mark" src="../assets/icons/floracare-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__title">FLORACARE</span>
+          <span class="brand-wordmark__subtitle">Botanical Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./dashboard.html">Dashboard</a></li>
+          <li><a class="nav-link" href="./my-garden.html">My Garden</a></li>
+          <li><a class="nav-link" href="./care-calendar.html">Care Calendar</a></li>
+          <li><a class="nav-link" href="./plant-doctor.html">AI Plant Doctor</a></li>
+          <li><a class="nav-link is-active" href="./growth-journal.html">Growth &amp; Journal</a></li>
+          <li><a class="nav-link" href="./plant-library.html">Plant Library</a></li>
+          <li><a class="nav-link" href="./community.html">Community</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./my-garden.html">My Garden</a>
+        <a class="btn btn--primary btn--sm" id="gj-pdf-btn" href="./my-garden.html" target="_blank" rel="noopener" hidden>Download PDF Report</a>
+      </div>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-nav-toggle>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-drawer hidden>
+      <div class="mobile-drawer__panel">
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-drawer__list">
+            <li><a class="mobile-drawer__link" href="./dashboard.html">Dashboard</a></li>
+            <li><a class="mobile-drawer__link" href="./my-garden.html">My Garden</a></li>
+            <li><a class="mobile-drawer__link is-active" href="./growth-journal.html">Growth &amp; Journal</a></li>
+            <li><a class="mobile-drawer__link" href="./rescue.html">Rescue Mode</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="growth-journal-root" class="page-banner">
+      <div class="container stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./dashboard.html">Dashboard</a><span>/</span><span>Growth Tracker &amp; Digital Journal</span>
+        </nav>
+        <div class="section-header section-header--split" style="margin-bottom: 0;">
+          <div class="stack stack--sm">
+            <span class="eyebrow">Botanical Growth &amp; Care Records</span>
+            <h1 class="display-title">Growth Tracker &amp; Journal</h1>
+            <p class="lead" style="max-width: 700px;">
+              Chart specimen height, leaf counts, care completion, and before-and-after photos
+              alongside your chronological digital gardening journal and PDF history export.
+            </p>
+          </div>
+          <div class="form-group" style="min-width: 240px;">
+            <label class="form-label" for="gj-plant-select">Active Plant Specimen</label>
+            <select id="gj-plant-select" class="form-select"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container stack stack--lg">
+        <!-- Visualizations Grid -->
+        <div class="grid grid--3">
+          <article class="chart-card">
+            <h2 class="card-title">Plant Height Trend (cm)</h2>
+            <div id="gj-height-chart"></div>
+          </article>
+
+          <article class="chart-card">
+            <h2 class="card-title">Leaf Count Trend</h2>
+            <div id="gj-leaf-chart"></div>
+          </article>
+
+          <article class="chart-card">
+            <h2 class="card-title">Weekly Care Completion</h2>
+            <div id="gj-care-chart"></div>
+          </article>
+        </div>
+
+        <!-- Before & After Comparison + Log Measurement Form -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body stack">
+              <h2 class="card-title">Before &amp; After Photo Comparison</h2>
+              <div id="gj-compare-container" class="stack">
+                <p class="text-sm">Select a plant with photos to compare growth over time.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body stack">
+              <h2 class="card-title">Log Growth Measurement</h2>
+              <form id="gj-measure-form" class="form-stack">
+                <div class="grid grid--3">
+                  <div class="form-group">
+                    <label class="form-label" for="gm-date">Date *</label>
+                    <input id="gm-date" class="form-input" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="gm-height">Height (cm)</label>
+                    <input id="gm-height" class="form-input" type="number" step="0.1" min="0" max="1500" placeholder="e.g. 42.5" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="gm-leaves">Leaf Count</label>
+                    <input id="gm-leaves" class="form-input" type="number" min="0" max="10000" placeholder="e.g. 14" />
+                  </div>
+                </div>
+
+                <div class="grid grid--2">
+                  <div class="form-group">
+                    <label class="form-label" for="gm-flowering">Flowering Status</label>
+                    <select id="gm-flowering" class="form-select">
+                      <option value="none">None / Foliage stage</option>
+                      <option value="budding">Budding</option>
+                      <option value="flowering">Flowering</option>
+                      <option value="fruiting">Fruiting / Seed</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="gm-health">Health Status</label>
+                    <select id="gm-health" class="form-select">
+                      <option value="healthy">Healthy</option>
+                      <option value="needs_attention">Needs Attention</option>
+                      <option value="critical">Critical</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label class="cluster text-sm" style="cursor: pointer;">
+                  <input id="gm-new-growth" type="checkbox" />
+                  <span>New shoots or leaves observed</span>
+                </label>
+
+                <div class="form-group">
+                  <label class="form-label" for="gm-photo">Attach Milestone Photo (Optional)</label>
+                  <input id="gm-photo" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="gm-notes">Growth Observation Notes</label>
+                  <input id="gm-notes" class="form-input" type="text" placeholder="e.g. Unfurled 2 new fenestrated leaves after repotting" />
+                </div>
+
+                <button type="submit" class="btn btn--primary" id="gm-submit-btn">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Save Measurement</span>
+                </button>
+              </form>
+            </div>
+          </article>
+        </div>
+
+        <!-- Growth Timeline + Health Observation History -->
+        <div class="grid grid--2">
+          <article class="card">
+            <div class="card__body stack">
+              <h2 class="card-title">Chronological Growth Timeline</h2>
+              <div id="gj-measurement-list" class="activity-list"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__body stack">
+              <h2 class="card-title">Health Observation History</h2>
+              <div id="gj-health-history" class="activity-list"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Digital Journal with Calendar Browsing -->
+        <section class="stack">
+          <h2 class="section-title">Digital Gardening Journal</h2>
+          <div class="journal-layout">
+            <aside class="card">
+              <div class="card__body stack">
+                <div class="card__header">
+                  <button type="button" class="btn btn--ghost btn--sm" id="cal-prev-month">&lt;</button>
+                  <strong class="text-sm" id="cal-month-label">Month</strong>
+                  <button type="button" class="btn btn--ghost btn--sm" id="cal-next-month">&gt;</button>
+                </div>
+                <div class="journal-calendar-grid" id="gj-calendar-grid"></div>
+                <button type="button" class="btn btn--secondary btn--sm" id="cal-clear-day-btn">Show Full Month</button>
+
+                <div class="form-group">
+                  <label class="form-label" for="journal-filter-type">Entry Category Filter</label>
+                  <select id="journal-filter-type" class="form-select">
+                    <option value="all">All entry types</option>
+                    <option value="daily_note">Daily Note</option>
+                    <option value="growth_observation">Growth Observation</option>
+                    <option value="problem_encountered">Problem Encountered</option>
+                    <option value="successful_treatment">Successful Treatment</option>
+                    <option value="experience">Gardening Experience</option>
+                  </select>
+                </div>
+              </div>
+            </aside>
+
+            <div class="stack">
+              <article class="card">
+                <div class="card__body stack">
+                  <h3 class="card-title">Write Journal Entry</h3>
+                  <form id="gj-journal-form" class="form-stack">
+                    <div class="grid grid--3">
+                      <div class="form-group">
+                        <label class="form-label" for="je-date">Date *</label>
+                        <input id="je-date" class="form-input" type="date" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="je-type">Type</label>
+                        <select id="je-type" class="form-select">
+                          <option value="daily_note">Daily Note</option>
+                          <option value="growth_observation">Growth Observation</option>
+                          <option value="problem_encountered">Problem Encountered</option>
+                          <option value="successful_treatment">Successful Treatment</option>
+                          <option value="experience">Gardening Experience</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="je-title">Headline *</label>
+                        <input id="je-title" class="form-input" type="text" placeholder="e.g. Neem treatment round 2" required />
+                      </div>
+                    </div>
+                    <textarea id="je-content" class="form-textarea" placeholder="Record soil changes, successful fixes, seasonal observations, or lessons learned..." required></textarea>
+                    <button type="submit" class="btn btn--primary btn--sm" id="je-submit-btn">
+                      <span class="btn__spinner" aria-hidden="true"></span>
+                      <span class="btn__label">Save Journal Entry</span>
+                    </button>
+                  </form>
+                </div>
+              </article>
+
+              <div id="gj-journal-list" class="stack"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <span>FLORACARE · Growth Tracker &amp; Digital Journal</span>
+        <div class="cluster">
+          <a class="footer-link" href="./my-garden.html">My Garden</a>
+          <a class="footer-link" href="./dashboard.html">Dashboard</a>
+          <a class="footer-link" href="./rescue.html">Rescue Mode</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

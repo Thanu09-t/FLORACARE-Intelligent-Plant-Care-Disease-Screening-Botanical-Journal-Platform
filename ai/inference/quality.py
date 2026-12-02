@@ -1,0 +1,119 @@
+"""Deterministic image quality and botanical suitability assessment."""
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+from PIL import Image
+
+
+@dataclass
+class ImageQualityReport:
+    is_suitable: bool
+    width: int
+    height: int
+    blur_score: float
+    mean_brightness: float
+    contrast_std: float
+    foliage_ratio: float
+    issues: list[str]
+    feedback: list[str]
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+def _laplacian_variance(gray: np.ndarray) -> float:
+    """Compute discrete 3x3 Laplacian variance on a float32 grayscale array."""
+    padded = np.pad(gray, ((1, 1), (1, 1)), mode="edge")
+    center = padded[1:-1, 1:-1]
+    lap = (
+        padded[:-2, 1:-1]
+        + padded[2:, 1:-1]
+        + padded[1:-1, :-2]
+        + padded[1:-1, 2:]
+        - 4.0 * center
+    )
+    return float(np.var(lap))
+
+
+def _estimate_botanical_ratio(rgb_arr: np.ndarray) -> float:
+    """Estimate fraction of pixels consistent with green, olive, yellow, or brown plant tissue."""
+    r = rgb_arr[:, :, 0].astype(np.float32)
+    g = rgb_arr[:, :, 1].astype(np.float32)
+    b = rgb_arr[:, :, 2].astype(np.float32)
+
+    # Excess green or warm leaf chlorosis/necrosis where blue is not dominant
+    green_dominant = (g > r * 0.90) & (g > b * 1.08) & (g > 28)
+    autumn_lesion = (r > b * 1.15) & (g > b * 1.02) & (r > 40) & ((r - b) > 15)
+    botanical_mask = green_dominant | autumn_lesion
+    return float(np.mean(botanical_mask))
+
+
+def assess_image_quality(
+    pil_image: Image.Image,
+    *,
+    min_side_px: int = 128,
+    min_blur_var: float = 35.0,
+    min_brightness: float = 28.0,
+    max_brightness: float = 238.0,
+    min_contrast_std: float = 12.0,
+    min_foliage_ratio: float = 0.04,
+) -> ImageQualityReport:
+    """Evaluate sharpness, exposure, contrast, resolution, and botanical content."""
+    width, height = pil_image.size
+    rgb = pil_image.convert("RGB")
+    thumb = rgb.resize((256, 256), Image.Resampling.BILINEAR)
+    rgb_arr = np.asarray(thumb, dtype=np.float32)
+    gray = 0.299 * rgb_arr[:, :, 0] + 0.587 * rgb_arr[:, :, 1] + 0.114 * rgb_arr[:, :, 2]
+
+    blur_score = round(_laplacian_variance(gray), 2)
+    mean_brightness = round(float(np.mean(gray)), 2)
+    contrast_std = round(float(np.std(gray)), 2)
+    foliage_ratio = round(_estimate_botanical_ratio(rgb_arr), 4)
+
+    issues: list[str] = []
+    feedback: list[str] = []
+
+    if min(width, height) < min_side_px:
+        issues.append("low_resolution")
+        feedback.append(
+            f"Image resolution ({width}×{height}) is too small; capture at least {min_side_px}px on the shortest edge."
+        )
+
+    if contrast_std < min_contrast_std:
+        issues.append("flat_or_blank")
+        feedback.append("Image has very low visual detail or appears nearly uniform/blank.")
+    elif blur_score < min_blur_var:
+        issues.append("blurry")
+        feedback.append(
+            "Image appears out of focus or motion-blurred. Hold steady and tap the leaf to focus before capturing."
+        )
+
+    if mean_brightness < min_brightness:
+        issues.append("too_dark")
+        feedback.append("Photograph is too dark. Move into bright, indirect daylight.")
+    elif mean_brightness > max_brightness:
+        issues.append("overexposed")
+        feedback.append("Photograph is washed out or overexposed. Avoid harsh direct glare on the leaf.")
+
+    if foliage_ratio < min_foliage_ratio:
+        issues.append("low_botanical_signal")
+        feedback.append(
+            "Little natural leaf foliage was detected. Center a single affected leaf cleanly in frame."
+        )
+
+    is_suitable = len(issues) == 0
+    if is_suitable:
+        feedback.append("Sharpness, exposure, and leaf framing are suitable for analysis.")
+
+    return ImageQualityReport(
+        is_suitable=is_suitable,
+        width=width,
+        height=height,
+        blur_score=blur_score,
+        mean_brightness=mean_brightness,
+        contrast_std=contrast_std,
+        foliage_ratio=foliage_ratio,
+        issues=issues,
+        feedback=feedback,
+    )
