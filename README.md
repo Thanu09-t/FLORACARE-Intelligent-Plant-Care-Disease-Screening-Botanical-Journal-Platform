@@ -39,37 +39,6 @@
 
 ---
 
-## Deploying to Vercel (Zero-Error Setup)
-
-This repository includes `api/index.py`, `vercel.json`, `.vercelignore`, and serverless-safe runtime handling:
-
-- **Lean Serverless Dependencies**: Root `requirements.txt` excludes heavy ML training libraries (`torch`, `torchvision`, `scikit-learn`) so the serverless function stays well under Vercel's bundle size limit while preserving photo quality gating, PDF export, PostgreSQL (`asyncpg`), auth, calendar, library, rescue, journal, and community features.
-- **Reverse-Proxy & Read-Only Filesystem Safe**: `backend/app/core/config.py`, `database.py`, and `security.py` detect `VERCEL=1`, normalize `postgres://` / `postgresql://` and `?sslmode=require` connection strings for `asyncpg`, enable `Secure` cookies over HTTPS, verify forwarded proxy origins for CSRF, and direct temporary writes to `/tmp/floracare_data`.
-
-### Step-by-Step Vercel Deployment
-
-1. **Import the repository** in the [Vercel Dashboard](https://vercel.com/new) (`Thanu09-t/FLORACARE-Intelligent-Plant-Care-Disease-Screening-Botanical-Journal-Platform`).
-   Vercel automatically reads `vercel.json` and `api/index.py` (no custom Build Command or Output Directory override needed).
-2. **Add Environment Variables** in Vercel **Project Settings -> Environment Variables**:
-   - `SECRET_KEY`: Strong random string generated via:
-     ```bash
-     python -c "import secrets; print(secrets.token_urlsafe(48))"
-     ```
-   - `DATABASE_URL` *(Recommended for persistent accounts & garden data)*: Managed PostgreSQL connection string from **Neon**, **Supabase**, or **Vercel Postgres** (for example: `postgresql+asyncpg://USER:PASSWORD@HOST/DB?sslmode=require` — standard `postgres://` or `postgresql://` URLs are converted automatically).
-   - Optional overrides (already auto-configured on Vercel):
-     - `APP_ENV=production`
-     - `COOKIE_SECURE=true`
-     - `SCHEDULER_ENABLED=false`
-3. **Deploy**: Click **Deploy**. After deployment, verify `/api/v1/health` returns `{"status": "ok", ...}` and register an account at `/pages/register.html`.
-
-> **Important Serverless Notes**
-> - **Database persistence**: Without `DATABASE_URL` configured, Vercel falls back to temporary SQLite in `/tmp/floracare_data`, which resets on serverless cold starts. Set `DATABASE_URL` to PostgreSQL for real persistence.
-> - **Request payload size**: Vercel Serverless Functions enforce a 4.5 MB request body limit—keep uploaded photos under ~4 MB on Vercel.
-> - **Media storage**: Uploaded image files write to `/tmp` on serverless; connect external object storage if permanent multi-instance image persistence is required.
-> - **AI leaf classification on Vercel**: Without `torch` installed, `/api/v1/plant-doctor/analyze` still runs deterministic leaf clarity/exposure/foliage quality checks and honestly reports automated disease screening as offline rather than fabricating results.
-
----
-
 ## Local Development Quickstart
 
 1. **Create and activate a virtual environment**, then install dependencies:
