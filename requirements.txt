@@ -8,7 +8,8 @@ argon2-cffi>=23.1.0
 python-multipart>=0.0.9
 
 # Database (SQLite local + PostgreSQL production-ready via SQLAlchemy 2.0)
-sqlalchemy>=2.0.35,<3.0.0
+sqlalchemy[asyncio]>=2.0.35,<3.0.0
+greenlet>=3.1.0
 aiosqlite>=0.20.0
 asyncpg>=0.29.0
 alembic>=1.13.0
