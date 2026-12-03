@@ -1,20 +1,29 @@
 """FLORACARE FastAPI Application Entrypoint."""
 
 import logging
-from contextlib import asynccontextmanager
+import sys
+from contextlib import aclosing, asynccontextmanager
+from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, Request
+# Ensure repo root and backend/ are on sys.path when imported as backend.app.main:app
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+_ROOT_DIR = Path(__file__).resolve().parents[2]
+for _path_entry in (str(_ROOT_DIR), str(_BACKEND_DIR)):
+    if _path_entry not in sys.path:
+        sys.path.insert(0, _path_entry)
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.router import api_router
-from app.core.config import PROJECT_ROOT, get_settings
-from app.core.database import engine, ensure_db_initialized, get_db
-from app.services.auth_service import resolve_session_user
-from app.services.scheduler import scheduler_manager
+from app.api.v1.router import api_router  # noqa: E402
+from app.core.config import PROJECT_ROOT, get_settings  # noqa: E402
+from app.core.database import engine, ensure_db_initialized, get_db  # noqa: E402
+from app.services.auth_service import resolve_session_user  # noqa: E402
+from app.services.scheduler import scheduler_manager  # noqa: E402
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
@@ -111,10 +120,19 @@ def create_app() -> FastAPI:
 
         async def _protected_endpoint(
             request: Request,
-            db: AsyncSession = Depends(get_db),
             _page_name: str = page_name,
         ):
-            return await _serve_protected_page(_page_name, request, db)
+            raw_token = request.cookies.get(settings.session_cookie_name)
+            if not raw_token:
+                target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+                return RedirectResponse(
+                    url=f"/pages/login.html?next={quote(target, safe='/?=&')}",
+                    status_code=303,
+                )
+            db_provider = request.app.dependency_overrides.get(get_db, get_db)
+            async with aclosing(db_provider()) as db_gen:
+                db = await anext(db_gen)
+                return await _serve_protected_page(_page_name, request, db)
 
         application.add_api_route(
             route_path,

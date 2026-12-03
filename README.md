@@ -43,8 +43,6 @@
 
 ```text
 floracare/
-├── api/
-│   └── index.py             # Vercel Python ASGI entrypoint
 ├── backend/
 │   ├── app/
 │   │   ├── api/v1/          # FastAPI versioned endpoints
@@ -53,7 +51,7 @@ floracare/
 │   │   ├── models/          # SQLAlchemy 2.0 ORM models
 │   │   ├── schemas/         # Pydantic v2 schemas
 │   │   ├── services/        # Care intelligence, rescue, weather, PDF, scheduler
-│   │   └── main.py          # App factory, protected page routes & static mount
+│   │   └── main.py          # Vercel & local FastAPI entrypoint, page guards & static mount
 │   ├── migrations/          # Alembic migrations directory
 │   └── tests/               # Pytest automated test suite
 ├── frontend/
@@ -72,10 +70,10 @@ floracare/
 │   └── ci-workflow.yml      # Optional GitHub Actions CI template (place in .github/workflows/ci.yml)
 ├── .github/                 # GitHub issue & PR templates
 ├── .python-version          # Pinned Python 3.12 runtime for Vercel
-├── pytest.ini               # Pytest configuration
+├── pyproject.toml           # Project dependencies, Vercel FastAPI entrypoint & pytest config
 ├── requirements.txt         # Lean runtime & Vercel deployment dependencies
 ├── requirements-ai.txt      # Full PyTorch ML + pytest dependencies
-├── vercel.json              # Vercel serverless routing & bundle exclusions
+├── vercel.json              # Vercel serverless function config & exclusions
 └── .vercelignore            # Files excluded from Vercel build context
 ```
 

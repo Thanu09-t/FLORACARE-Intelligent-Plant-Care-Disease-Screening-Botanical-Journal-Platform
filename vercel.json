@@ -1,16 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
+    "backend/app/main.py": {
       "maxDuration": 30,
       "includeFiles": "{backend/app/**,frontend/**,ai/inference/**,ai/configs/**}",
       "excludeFiles": "{backend/tests/**,backend/data/**,ai/data/**,ai/training/**,docs/**,.pytest_cache/**,.github/**,requirements-ai.txt}"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ]
+  }
 }
