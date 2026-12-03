@@ -33,9 +33,16 @@ PROTECTED_PAGES = (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Initialize database schema, start scheduler, run missed-task sweep, and dispose cleanly."""
-    await ensure_db_initialized()
+    logger = logging.getLogger("floracare")
+    try:
+        await ensure_db_initialized()
+    except Exception:
+        logger.exception("Database initialization during startup deferred until first database request.")
     scheduler_manager.start()
-    await scheduler_manager.run_startup_sweep()
+    try:
+        await scheduler_manager.run_startup_sweep()
+    except Exception:
+        logger.exception("Startup reminder sweep deferred.")
     try:
         yield
     finally:

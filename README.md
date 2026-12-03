@@ -18,7 +18,7 @@
   - Contextual care recommendations combining species baselines, environment, pot size, recent health history, and **Open-Meteo** live 3-day forecasts (no weather API key required).
   - Searchable **14-species Plant Library** and horticultural Knowledge Centre guides.
 - **AI Plant Doctor & Diagnosis History**
-  - Deterministic leaf image quality gate (resolution, Laplacian sharpness, brightness, contrast, botanical foliage detection) using Pillow + NumPy.
+  - Deterministic leaf image quality gate (resolution, Laplacian sharpness, brightness, contrast, botanical foliage detection) using Pillow (with optional NumPy acceleration).
   - Modular **PyTorch** classifiers (`mobilenet_v3_large`, `mobilenet_v3_small`, `efficientnet_b0`) with temperature-scaling calibration, out-of-distribution/uncertainty abstention, decoupled botanical explanations, filterable scan history, observation notes, and follow-up photos.
 - **Guided Plant Rescue Mode**
   - **8 structured recovery playbooks** with persisted step checklists and one-click conversion into scheduled reminders.
@@ -34,7 +34,7 @@
 - **Frontend**: HTML5, CSS3, Vanilla ES Modules (zero frontend frameworks)
 - **Backend**: Python 3.12, FastAPI, Uvicorn, Pydantic v2, APScheduler, `argon2-cffi`, `fpdf2`, `httpx`
 - **Database**: Async SQLAlchemy 2.0 + Alembic (`aiosqlite` for local SQLite, `asyncpg` for PostgreSQL)
-- **AI / Computer Vision**: Pillow, NumPy (runtime quality gate); PyTorch, `torchvision`, scikit-learn (local model training & disease classification via `requirements-ai.txt`)
+- **AI / Computer Vision**: Pillow (runtime leaf quality gate); PyTorch, `torchvision`, NumPy, scikit-learn (local model training & disease classification via `requirements-ai.txt`)
 - **Weather API**: Open-Meteo
 
 ---
@@ -71,6 +71,8 @@ floracare/
 │   ├── architecture.md      # Detailed subsystem & file guide
 │   └── ci-workflow.yml      # Optional GitHub Actions CI template (place in .github/workflows/ci.yml)
 ├── .github/                 # GitHub issue & PR templates
+├── .python-version          # Pinned Python 3.12 runtime for Vercel
+├── pytest.ini               # Pytest configuration
 ├── requirements.txt         # Lean runtime & Vercel deployment dependencies
 ├── requirements-ai.txt      # Full PyTorch ML + pytest dependencies
 ├── vercel.json              # Vercel serverless routing & bundle exclusions

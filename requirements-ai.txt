@@ -2,6 +2,7 @@
 # Keep separate from root requirements.txt so serverless deployments (e.g. Vercel) stay well under bundle size limits.
 -r requirements.txt
 
+numpy>=1.26.0
 torch>=2.4.0
 torchvision>=0.21.0
 scikit-learn>=1.5.0

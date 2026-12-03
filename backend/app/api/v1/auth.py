@@ -134,7 +134,13 @@ async def logout(
     await revoke_session(db, session)
 
     settings = get_settings()
-    response.delete_cookie(key=settings.session_cookie_name, path="/", samesite="lax")
+    response.delete_cookie(
+        key=settings.session_cookie_name,
+        path="/",
+        samesite="lax",
+        secure=settings.cookie_secure,
+        httponly=True,
+    )
     _set_csrf_cookie(response, generate_csrf_token())
     return MessageResponse(message="You have been signed out.")
 

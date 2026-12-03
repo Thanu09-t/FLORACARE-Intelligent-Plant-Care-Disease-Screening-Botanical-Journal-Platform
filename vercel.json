@@ -3,12 +3,13 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 30,
+      "includeFiles": "{backend/app/**,frontend/**,ai/inference/**,ai/configs/**}",
       "excludeFiles": "{backend/tests/**,backend/data/**,ai/data/**,ai/training/**,docs/**,.pytest_cache/**,.github/**,requirements-ai.txt}"
     }
   },
   "rewrites": [
     {
-      "source": "/((?!_vercel/).*)",
+      "source": "/(.*)",
       "destination": "/api/index"
     }
   ]

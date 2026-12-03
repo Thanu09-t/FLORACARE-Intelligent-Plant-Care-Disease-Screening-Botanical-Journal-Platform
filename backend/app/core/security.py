@@ -13,8 +13,15 @@ from fastapi import HTTPException, Request, status
 from app.core.config import get_settings
 
 _password_hasher = PasswordHasher()
-# Precomputed dummy Argon2id hash to keep login timing uniform on unknown emails
-_DUMMY_HASH = _password_hasher.hash("FloraCare_Timing_Placeholder_2026!")
+_DUMMY_HASH: str | None = None
+
+
+def _get_dummy_hash() -> str:
+    """Lazily compute dummy Argon2id hash instead of burning 64MB RAM at import time."""
+    global _DUMMY_HASH
+    if _DUMMY_HASH is None:
+        _DUMMY_HASH = _password_hasher.hash("FloraCare_Timing_Placeholder_2026!")
+    return _DUMMY_HASH
 
 
 def utc_now() -> datetime:
@@ -44,7 +51,7 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 def verify_dummy_password() -> None:
     """Run dummy Argon2id verification to reduce user-enumeration timing signals."""
-    verify_password("not-a-real-password", _DUMMY_HASH)
+    verify_password("not-a-real-password", _get_dummy_hash())
 
 
 def password_needs_rehash(password_hash: str) -> bool:

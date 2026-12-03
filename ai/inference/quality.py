@@ -1,9 +1,14 @@
 """Deterministic image quality and botanical suitability assessment."""
 
+import math
 from dataclasses import asdict, dataclass
 
-import numpy as np
 from PIL import Image
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - pure-Pillow fallback used on lightweight runtimes
+    np = None  # type: ignore[assignment]
 
 
 @dataclass
@@ -22,7 +27,7 @@ class ImageQualityReport:
         return asdict(self)
 
 
-def _laplacian_variance(gray: np.ndarray) -> float:
+def _laplacian_variance_numpy(gray) -> float:
     """Compute discrete 3x3 Laplacian variance on a float32 grayscale array."""
     padded = np.pad(gray, ((1, 1), (1, 1)), mode="edge")
     center = padded[1:-1, 1:-1]
@@ -36,17 +41,77 @@ def _laplacian_variance(gray: np.ndarray) -> float:
     return float(np.var(lap))
 
 
-def _estimate_botanical_ratio(rgb_arr: np.ndarray) -> float:
+def _estimate_botanical_ratio_numpy(rgb_arr) -> float:
     """Estimate fraction of pixels consistent with green, olive, yellow, or brown plant tissue."""
     r = rgb_arr[:, :, 0].astype(np.float32)
     g = rgb_arr[:, :, 1].astype(np.float32)
     b = rgb_arr[:, :, 2].astype(np.float32)
 
-    # Excess green or warm leaf chlorosis/necrosis where blue is not dominant
     green_dominant = (g > r * 0.90) & (g > b * 1.08) & (g > 28)
     autumn_lesion = (r > b * 1.15) & (g > b * 1.02) & (r > 40) & ((r - b) > 15)
     botanical_mask = green_dominant | autumn_lesion
     return float(np.mean(botanical_mask))
+
+
+def _compute_metrics_pure_python(thumb: Image.Image) -> tuple[float, float, float, float]:
+    """Pure-Pillow / stdlib equivalent quality metrics when numpy is omitted."""
+    w, h = thumb.size
+    n = w * h
+    pixels = thumb.tobytes()
+
+    gray = [0.0] * n
+    sum_g = 0.0
+    sum_g2 = 0.0
+    botanical_count = 0
+
+    idx = 0
+    for offset in range(0, len(pixels), 3):
+        r = float(pixels[offset])
+        g = float(pixels[offset + 1])
+        b = float(pixels[offset + 2])
+
+        luma = 0.299 * r + 0.587 * g + 0.114 * b
+        gray[idx] = luma
+        sum_g += luma
+        sum_g2 += luma * luma
+        idx += 1
+
+        is_green = (g > r * 0.90) and (g > b * 1.08) and (g > 28.0)
+        is_lesion = (r > b * 1.15) and (g > b * 1.02) and (r > 40.0) and ((r - b) > 15.0)
+        if is_green or is_lesion:
+            botanical_count += 1
+
+    mean_brightness = sum_g / n
+    contrast_std = math.sqrt(max(0.0, (sum_g2 / n) - (mean_brightness * mean_brightness)))
+    foliage_ratio = botanical_count / n
+
+    sum_lap = 0.0
+    sum_lap2 = 0.0
+    for y in range(h):
+        row = y * w
+        up_row = (y - 1 if y > 0 else 0) * w
+        dn_row = (y + 1 if y < h - 1 else h - 1) * w
+        for x in range(w):
+            left = x - 1 if x > 0 else 0
+            right = x + 1 if x < w - 1 else w - 1
+            lap = (
+                gray[up_row + x]
+                + gray[dn_row + x]
+                + gray[row + left]
+                + gray[row + right]
+                - 4.0 * gray[row + x]
+            )
+            sum_lap += lap
+            sum_lap2 += lap * lap
+
+    mean_lap = sum_lap / n
+    blur_score = max(0.0, (sum_lap2 / n) - (mean_lap * mean_lap))
+    return (
+        round(blur_score, 2),
+        round(mean_brightness, 2),
+        round(contrast_std, 2),
+        round(foliage_ratio, 4),
+    )
 
 
 def assess_image_quality(
@@ -63,13 +128,18 @@ def assess_image_quality(
     width, height = pil_image.size
     rgb = pil_image.convert("RGB")
     thumb = rgb.resize((256, 256), Image.Resampling.BILINEAR)
-    rgb_arr = np.asarray(thumb, dtype=np.float32)
-    gray = 0.299 * rgb_arr[:, :, 0] + 0.587 * rgb_arr[:, :, 1] + 0.114 * rgb_arr[:, :, 2]
 
-    blur_score = round(_laplacian_variance(gray), 2)
-    mean_brightness = round(float(np.mean(gray)), 2)
-    contrast_std = round(float(np.std(gray)), 2)
-    foliage_ratio = round(_estimate_botanical_ratio(rgb_arr), 4)
+    if np is not None:
+        rgb_arr = np.asarray(thumb, dtype=np.float32)
+        gray = 0.299 * rgb_arr[:, :, 0] + 0.587 * rgb_arr[:, :, 1] + 0.114 * rgb_arr[:, :, 2]
+        blur_score = round(_laplacian_variance_numpy(gray), 2)
+        mean_brightness = round(float(np.mean(gray)), 2)
+        contrast_std = round(float(np.std(gray)), 2)
+        foliage_ratio = round(_estimate_botanical_ratio_numpy(rgb_arr), 4)
+    else:
+        blur_score, mean_brightness, contrast_std, foliage_ratio = _compute_metrics_pure_python(
+            thumb
+        )
 
     issues: list[str] = []
     feedback: list[str] = []

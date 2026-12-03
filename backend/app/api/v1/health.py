@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from app.core.config import get_settings
-from app.core.database import check_database_connection, ensure_db_initialized
+from app.core.database import check_database_connection, engine, ensure_db_initialized
 from app.schemas.health import DatabaseStatus, HealthResponse, SchedulerStatus
 from app.services.scheduler import scheduler_manager
 
@@ -14,8 +14,12 @@ router = APIRouter(tags=["system"])
 async def get_health() -> HealthResponse:
     """Return real connectivity status for FastAPI, SQLAlchemy database, and APScheduler."""
     settings = get_settings()
-    await ensure_db_initialized()
-    db_connected, dialect = await check_database_connection()
+    try:
+        await ensure_db_initialized()
+        db_connected, dialect = await check_database_connection()
+    except Exception:
+        db_connected = False
+        dialect = engine.dialect.name
     sched = scheduler_manager.status()
 
     overall_status = "ok" if db_connected else "degraded"

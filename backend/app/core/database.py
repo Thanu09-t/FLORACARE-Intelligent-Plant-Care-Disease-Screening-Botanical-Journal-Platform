@@ -8,6 +8,7 @@ import asyncio
 from collections.abc import AsyncGenerator
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from weakref import WeakKeyDictionary
 
 from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -40,14 +41,26 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
     disable_stmt_cache = IS_VERCEL or "-pooler" in (parsed.hostname or "") or "pooler." in (parsed.hostname or "")
     for key, value in parse_qsl(parsed.query, keep_blank_values=True):
         lowered = key.lower()
+        val_lower = value.lower()
         if lowered == "sslmode":
-            if value.lower() in {"require", "verify-ca", "verify-full"}:
+            if val_lower in {"require", "verify-ca", "verify-full"}:
                 connect_args["ssl"] = "require"
-            elif value.lower() == "disable":
+            elif val_lower in {"prefer", "allow"}:
+                connect_args["ssl"] = val_lower
+            elif val_lower == "disable":
                 connect_args["ssl"] = False
-        elif lowered in {"channel_binding", "pgbouncer", "supa"}:
-            # asyncpg does not accept libpq/PgBouncer query params directly
-            if lowered == "pgbouncer" and value.lower() == "true":
+        elif lowered in {
+            "channel_binding",
+            "pgbouncer",
+            "supa",
+            "connect_timeout",
+            "sslrootcert",
+            "sslcert",
+            "sslkey",
+            "sslcrl",
+        }:
+            # asyncpg does not accept libpq/PgBouncer URL query parameters directly
+            if lowered == "pgbouncer" and val_lower == "true":
                 disable_stmt_cache = True
             continue
         else:
@@ -56,6 +69,10 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
     if disable_stmt_cache:
         # Prevents asyncpg DuplicatePreparedStatementError on Neon/Supabase transaction poolers
         connect_args["statement_cache_size"] = 0
+
+    if IS_VERCEL and "timeout" not in connect_args:
+        # Fail fast within Vercel's serverless timeout instead of waiting 60s default
+        connect_args["timeout"] = 6
 
     clean_url = urlunparse(parsed._replace(query=urlencode(filtered_query)))
     return clean_url, connect_args
@@ -77,8 +94,8 @@ def _build_engine():
     }
     if not is_sqlite:
         engine_kwargs["pool_pre_ping"] = True
-        if IS_VERCEL:
-            engine_kwargs["poolclass"] = NullPool
+    if IS_VERCEL:
+        engine_kwargs["poolclass"] = NullPool
 
     created_engine = create_async_engine(db_url, **engine_kwargs)
 
@@ -102,8 +119,18 @@ AsyncSessionLocal = async_sessionmaker(
     expire_on_commit=False,
 )
 
-_schema_lock = asyncio.Lock()
+_schema_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakKeyDictionary()
 _schema_initialized = False
+
+
+def _get_schema_lock() -> asyncio.Lock:
+    """Return an asyncio.Lock bound cleanly to the currently running event loop."""
+    loop = asyncio.get_running_loop()
+    lock = _schema_locks.get(loop)
+    if lock is None:
+        lock = asyncio.Lock()
+        _schema_locks[loop] = lock
+    return lock
 
 # Additive column migrations to keep existing SQLite/PostgreSQL databases compatible
 _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
@@ -162,10 +189,10 @@ async def init_db() -> None:
 
 
 async def ensure_db_initialized() -> None:
-    """Idempotent DB initializer safe for serverless adapters that may skip lifespan."""
+    """Idempotent DB initializer safe for serverless adapters across event loops."""
     if _schema_initialized:
         return
-    async with _schema_lock:
+    async with _get_schema_lock():
         if not _schema_initialized:
             await init_db()
 

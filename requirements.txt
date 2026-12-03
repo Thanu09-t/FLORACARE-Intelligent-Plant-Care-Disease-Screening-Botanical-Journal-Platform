@@ -1,6 +1,6 @@
 # Web framework & ASGI server
 fastapi>=0.115.0,<1.0.0
-uvicorn[standard]>=0.30.0,<1.0.0
+uvicorn>=0.30.0,<1.0.0
 pydantic>=2.9.0,<3.0.0
 pydantic-settings>=2.5.0,<3.0.0
 email-validator>=2.2.0
@@ -20,5 +20,4 @@ fpdf2>=2.8.0
 
 # Image processing & deterministic leaf quality gating
 pillow>=10.4.0
-numpy>=1.26.0
 pyyaml>=6.0.2

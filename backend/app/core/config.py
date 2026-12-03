@@ -9,7 +9,11 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-IS_VERCEL = os.environ.get("VERCEL") == "1" or bool(os.environ.get("VERCEL_ENV"))
+IS_VERCEL = (
+    os.environ.get("VERCEL", "").strip().lower() in {"1", "true"}
+    or bool(os.environ.get("VERCEL_ENV"))
+    or bool(os.environ.get("VERCEL_REGION"))
+)
 DEFAULT_WRITABLE_DIR = (
     Path("/tmp/floracare_data") if IS_VERCEL else (PROJECT_ROOT / "backend" / "data")
 )
@@ -62,8 +66,14 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> "Settings":
         if IS_VERCEL and self.database_url.startswith("sqlite"):
-            for env_name in ("DATABASE_URL", "POSTGRES_URL"):
-                candidate = os.environ.get(env_name, "").strip()
+            for env_name in (
+                "DATABASE_URL",
+                "POSTGRES_URL",
+                "POSTGRES_URL_NON_POOLING",
+                "STORAGE_DATABASE_URL",
+                "NEON_DATABASE_URL",
+            ):
+                candidate = os.environ.get(env_name, "").strip().strip("'\"")
                 if candidate:
                     self.database_url = candidate
                     break
