@@ -444,3 +444,119 @@ def test_overdue_notifications_deduplication_email_push_and_isolation(reminders_
         )
         assert del_push.status_code == 200
         assert del_push.json()["subscribed"] is False
+
+
+def test_breed_watering_sunlight_essentials_and_weather_notifications(reminders_env, monkeypatch):
+    from app.schemas.plant import WeatherSummaryResponse
+
+    test_app, _outbox = reminders_env
+
+    async def _fake_hot_weather(location: str | None):
+        return WeatherSummaryResponse(
+            status="live",
+            location=location or "Jaipur",
+            temperature_c=35.2,
+            humidity_pct=28,
+            rain_probability_pct=5,
+            precipitation_mm=0.0,
+            condition="Clear sky",
+            advice="High heat alert",
+            recommendations=[],
+            forecast_days=[],
+        )
+
+    monkeypatch.setattr("app.services.weather_service.get_weather_summary", _fake_hot_weather)
+
+    with TestClient(test_app) as client:
+        _register_user(client, "Breed Grower", "breed@example.com")
+
+        # Configure user location + alert preferences
+        client.patch(
+            "/api/v1/users/me",
+            headers=_csrf_headers(client),
+            json={
+                "full_name": "Breed Grower",
+                "email": "breed@example.com",
+                "location": "Jaipur, IN",
+                "timezone": "Asia/Kolkata",
+                "gardening_experience": "intermediate",
+                "preferred_language": "en",
+                "notify_browser": True,
+                "notify_push": False,
+                "notify_email": False,
+                "notify_care_reminders": True,
+                "notify_weather_alerts": True,
+            },
+        )
+
+        # Create Money Plant with last_watered_at 10 days ago (past 7-day cadence -> due immediately!)
+        mp_res = client.post(
+            "/api/v1/plants",
+            headers=_csrf_headers(client),
+            json={
+                "name": "Money Plant",
+                "species": "Epipremnum aureum",
+                "category": "foliage",
+                "environment": "indoor",
+                "location_detail": "Balcony Corner",
+                "sunlight": "bright_indirect",
+                "last_watered_at": (utc_now() - timedelta(days=10)).isoformat(),
+            },
+        )
+        assert mp_res.status_code == 201, mp_res.text
+        mp = mp_res.json()
+
+        # Create outdoor heat/sun-exposed fern
+        fern_res = client.post(
+            "/api/v1/plants",
+            headers=_csrf_headers(client),
+            json={
+                "name": "Patio Fern",
+                "species": "Boston Fern",
+                "category": "fern",
+                "environment": "outdoor",
+                "location_detail": "West Patio",
+                "sunlight": "full_sun",
+            },
+        )
+        assert fern_res.status_code == 201
+        fern = fern_res.json()
+
+        # Schedule sunlight and essential fertilizing/leaf cleaning reminders due now
+        now_iso = (utc_now() - timedelta(minutes=10)).isoformat()
+        for t_type, title in (
+            ("sunlight_check", "Check bright indirect light"),
+            ("fertilizing", "Monthly balanced feed"),
+            ("leaf_cleaning", "Wipe leaf dust"),
+        ):
+            r = client.post(
+                f"/api/v1/plants/{mp['id']}/care-tasks",
+                headers=_csrf_headers(client),
+                json={
+                    "task_type": t_type,
+                    "title": title,
+                    "due_at": now_iso,
+                    "recurrence_unit": "none",
+                },
+            )
+            assert r.status_code == 201
+
+        sweep = client.post("/api/v1/notifications/check-now", headers=_csrf_headers(client))
+        assert sweep.status_code == 200
+        assert sweep.json()["notifications_created"] >= 5
+
+        notifs = client.get("/api/v1/notifications").json()["items"]
+        titles = " | ".join(n["title"] for n in notifs)
+        messages = " | ".join(n["message"] for n in notifs)
+
+        assert "Water Need: Money Plant" in titles
+        assert "Sunlight Need: Money Plant" in titles
+        assert "Fertilizing Need: Money Plant" in titles
+        assert "Leaf Cleaning Need: Money Plant" in titles
+        assert "Sunlight & Heat Alert: Patio Fern" in titles
+        assert "Epipremnum aureum" in messages
+        assert "Boston Fern" in messages
+
+        # Re-running sweep creates zero duplicate alerts
+        sweep2 = client.post("/api/v1/notifications/check-now", headers=_csrf_headers(client))
+        assert sweep2.json()["notifications_created"] == 0

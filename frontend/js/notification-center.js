@@ -14,8 +14,52 @@ import { formatShortDate } from "./plant-formatters.js";
 import { dispatchBrowserNotification, getNotificationCapability } from "./notifications.js";
 import { setButtonLoading, showToast } from "./ui.js";
 
-const deliveredBrowserIds = new Set();
+const DELIVERED_STORAGE_KEY = "floracare_delivered_browser_notifs";
+const LAST_CHECK_STORAGE_KEY = "floracare_last_due_check_ms";
+const memoryDeliveredIds = new Set();
 let pollTimer = null;
+
+function getDeliveredSet() {
+  try {
+    const raw = window.sessionStorage?.getItem(DELIVERED_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((id) => memoryDeliveredIds.add(id));
+      }
+    }
+  } catch {
+    // Fallback to in-memory set
+  }
+  return memoryDeliveredIds;
+}
+
+function markBrowserDelivered(notifId) {
+  const delivered = getDeliveredSet();
+  delivered.add(notifId);
+  try {
+    window.sessionStorage?.setItem(
+      DELIVERED_STORAGE_KEY,
+      JSON.stringify(Array.from(delivered).slice(-120))
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+async function runThrottledDueCheck({ force = false } = {}) {
+  const now = Date.now();
+  try {
+    const lastRun = Number(window.sessionStorage?.getItem(LAST_CHECK_STORAGE_KEY) || "0");
+    if (!force && lastRun && now - lastRun < 30000) {
+      return;
+    }
+    window.sessionStorage?.setItem(LAST_CHECK_STORAGE_KEY, String(now));
+  } catch {
+    // Proceed cleanly without sessionStorage throttle
+  }
+  await checkRemindersNow().catch(() => null);
+}
 
 function pageHref(filename) {
   const inPagesDir = window.location.pathname.includes("/pages/");
@@ -84,14 +128,13 @@ export function mountNotificationCenter(user) {
   wrap.append(bellBtn, dropdown);
   navActions.prepend(wrap);
 
-  let initialBaselineDone = false;
-
   const refreshNotifications = async ({ triggerBrowserForNew = false } = {}) => {
     try {
       const data = await fetchNotifications(false);
       badge.textContent = data.unread_count > 99 ? "99+" : String(data.unread_count);
       badge.hidden = data.unread_count === 0;
 
+      const delivered = getDeliveredSet();
       list.replaceChildren();
       if (data.items.length === 0) {
         const empty = document.createElement("div");
@@ -103,14 +146,12 @@ export function mountNotificationCenter(user) {
         list.appendChild(empty);
       } else {
         data.items.forEach((item) => {
-          if (!initialBaselineDone) {
-            deliveredBrowserIds.add(item.id);
-          } else if (
+          if (
             triggerBrowserForNew &&
             !item.is_read &&
-            !deliveredBrowserIds.has(item.id)
+            !delivered.has(item.id)
           ) {
-            deliveredBrowserIds.add(item.id);
+            markBrowserDelivered(item.id);
             const cap = getNotificationCapability();
             if (user.profile?.notify_browser && cap.permission === "granted") {
               dispatchBrowserNotification(item.title, { body: item.message });
@@ -131,9 +172,18 @@ export function mountNotificationCenter(user) {
 
           const kindPill = document.createElement("span");
           kindPill.className = `badge ${
-            item.kind === "overdue" ? "badge--terracotta" : "badge--sage"
+            item.kind === "overdue"
+              ? "badge--terracotta"
+              : item.kind === "adaptive"
+              ? "badge--forest"
+              : "badge--sage"
           }`;
-          kindPill.textContent = item.kind === "overdue" ? "Overdue" : "Reminder";
+          kindPill.textContent =
+            item.kind === "overdue"
+              ? "Overdue"
+              : item.kind === "adaptive"
+              ? "Smart Alert"
+              : "Reminder";
           top.append(title, kindPill);
 
           const msg = document.createElement("p");
@@ -174,7 +224,6 @@ export function mountNotificationCenter(user) {
         });
       }
 
-      initialBaselineDone = true;
     } catch {
       // Quietly ignore transient network drops during background polling
     }
@@ -220,12 +269,14 @@ export function mountNotificationCenter(user) {
     showToast("All notifications marked as read.");
   });
 
-  refreshNotifications({ triggerBrowserForNew: false });
+  runThrottledDueCheck().then(() => refreshNotifications({ triggerBrowserForNew: true }));
 
   if (!pollTimer) {
     pollTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
-        refreshNotifications({ triggerBrowserForNew: true });
+        runThrottledDueCheck({ force: true }).then(() =>
+          refreshNotifications({ triggerBrowserForNew: true })
+        );
       }
     }, 60000);
   }

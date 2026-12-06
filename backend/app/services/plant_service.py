@@ -502,8 +502,8 @@ async def create_plant(
 
     initial_anchor = last_watered or utc_now()
     initial_due = initial_anchor + timedelta(days=resolved_freq)
-    if initial_due < utc_now() - timedelta(days=1):
-        initial_due = utc_now() + timedelta(hours=2)
+    if last_watered is not None and initial_due <= utc_now():
+        initial_due = utc_now()
 
     initial_watering = CareTask(
         plant_id=plant.id,

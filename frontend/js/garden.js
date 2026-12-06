@@ -414,9 +414,7 @@ export function initMyGardenPage() {
         : await createPlant(payload);
 
       if (!editingId && autoRemindersCheckbox?.checked) {
-        await applyPlantSuggestedSchedules(savedPlant.id, {
-          task_types: ["fertilizing", "pruning", "leaf_cleaning", "pest_inspection"],
-        }).catch(() => {});
+        await applyPlantSuggestedSchedules(savedPlant.id, {}).catch(() => {});
       }
 
       const selectedFile = photoInput?.files?.[0];

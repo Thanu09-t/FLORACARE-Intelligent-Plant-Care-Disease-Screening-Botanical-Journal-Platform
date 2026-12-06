@@ -15,15 +15,16 @@ from app.schemas.plant import (
 )
 from app.services.recurrence import compute_legacy_recurrence_days, get_zone
 
-# Species / botanical trait heuristics so every plant is NOT treated as a fixed 7-day cadence
+# Species / leaf breed heuristics so every plant gets breed-appropriate water & light schedules
 _SPECIES_BASE_WATERING_DAYS: list[tuple[tuple[str, ...], int, str]] = [
     (("cactus", "echinocactus", "opuntia", "lithops"), 18, "Arid desert morphology stores water in stems."),
-    (("succulent", "aloe", "haworthia", "echeveria", "jade", "crassula", "sansevieria", "snake plant"), 14, "Fleshy leaves tolerate extended dry-down cycles."),
+    (("succulent", "aloe", "haworthia", "echeveria", "jade", "crassula", "sansevieria", "snake plant", "zamioculcas", "zz plant"), 14, "Fleshy leaves or rhizomes tolerate extended dry-down cycles."),
     (("orchid", "phalaenopsis"), 9, "Epiphytic bark media drains rapidly and prefers soak-and-dry cycles."),
-    (("fern", "adiantum", "maidenhair", "calathea", "maranta", "peace lily", "spathiphyllum"), 4, "Fine roots and thin foliage prefer consistent moisture without soggy soil."),
-    (("basil", "mint", "coriander", "cilantro", "parsley", "herb"), 3, "Active culinary herbs transpire quickly in warm light."),
+    (("fern", "adiantum", "maidenhair", "calathea", "maranta", "peace lily", "spathiphyllum", "areca", "palm"), 4, "Fine roots and thin foliage prefer consistent moisture without soggy soil."),
+    (("basil", "tulsi", "holy basil", "mint", "coriander", "cilantro", "parsley", "tomato", "herb"), 3, "Active culinary herbs and fruiting leaves transpire quickly in warm light."),
     (("rosemary", "lavender", "thyme", "sage", "olive", "olea"), 9, "Mediterranean woody roots prefer airy soil that dries partway between waterings."),
-    (("monstera", "philodendron", "pothos", "epipremnum", "ficus", "rubber"), 7, "Aroid and tropical foliage thrives when the top 3–5 cm dry between waterings."),
+    (("monstera", "philodendron", "pothos", "money plant", "epipremnum", "ficus", "rubber", "dracaena", "spider plant", "chlorophytum", "croton"), 7, "Tropical foliage thrives when the top 3–5 cm dry between waterings."),
+    (("rose", "hibiscus", "jasmine", "bougainvillea", "begonia"), 5, "Flowering foliage balances steady hydration during bud set with good airflow."),
 ]
 
 _CATEGORY_DEFAULTS: dict[str, int] = {
