@@ -48,7 +48,7 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
             elif val_lower in {"prefer", "allow"}:
                 connect_args["ssl"] = val_lower
             elif val_lower == "no-verify":
-                connect_args["ssl"] = True
+                connect_args["ssl"] = "require"
             elif val_lower == "disable":
                 connect_args["ssl"] = False
         elif lowered in {
