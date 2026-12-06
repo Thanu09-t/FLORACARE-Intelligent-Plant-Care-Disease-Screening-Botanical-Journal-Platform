@@ -26,7 +26,7 @@ class Base(DeclarativeBase):
 
 def normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
     """Normalize PostgreSQL URLs (Neon/Supabase/Vercel Postgres) for asyncpg compatibility."""
-    url = raw_url.strip()
+    url = raw_url.strip().strip("'\"")
     if url.startswith("postgres://"):
         url = "postgresql+asyncpg://" + url[len("postgres://") :]
     elif url.startswith("postgresql://"):
@@ -47,6 +47,8 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
                 connect_args["ssl"] = "require"
             elif val_lower in {"prefer", "allow"}:
                 connect_args["ssl"] = val_lower
+            elif val_lower == "no-verify":
+                connect_args["ssl"] = True
             elif val_lower == "disable":
                 connect_args["ssl"] = False
         elif lowered in {

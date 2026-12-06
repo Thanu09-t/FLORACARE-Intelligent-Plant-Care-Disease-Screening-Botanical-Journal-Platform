@@ -18,10 +18,14 @@ from app.models.diagnosis import DiagnosisFollowUp, DiagnosisScan
 from app.models.plant import Plant, PlantHealthReport
 from app.models.user import User
 from app.schemas.plant_doctor import (
+    AlternativeDiagnosis,
+    CareRecommendationsBlock,
     DiagnosisFollowUpResponse,
     DiagnosisObservationRequest,
     DiagnosisScanResponse,
+    ImageQualitySummary,
     PlantDoctorStatusResponse,
+    SuggestedCareReminder,
 )
 from app.services.plant_service import get_owned_plant
 from app.services.recurrence import get_zone
@@ -104,9 +108,34 @@ def _serialize_scan(
         quality=quality,
         alternatives=alternatives,
         uncertainty_reasons=report.get("uncertainty_reasons", []),
+        health_status_label=report.get(
+            "health_status_label",
+            "Healthy"
+            if scan.outcome_status == "diagnosed" and scan.disease_category == "healthy"
+            else ("Possible Disease" if scan.outcome_status == "diagnosed" else "Unable to Identify"),
+        ),
+        severity_level=report.get(
+            "severity_level",
+            "Low"
+            if scan.outcome_status == "diagnosed" and scan.disease_category == "healthy"
+            else "Unable to determine",
+        ),
+        issue_domain=report.get("issue_domain", ""),
         symptoms=report.get("symptoms", []),
         possible_causes=report.get("possible_causes", []),
         recommended_solutions=report.get("recommended_solutions", []),
+        what_to_avoid=report.get("what_to_avoid", []),
+        recheck_window=report.get("recheck_window", ""),
+        care_recommendations=(
+            CareRecommendationsBlock(**report["care_recommendations"])
+            if isinstance(report.get("care_recommendations"), dict)
+            else None
+        ),
+        suggested_reminders=[
+            SuggestedCareReminder(**item)
+            for item in report.get("suggested_reminders", [])
+            if isinstance(item, dict)
+        ],
         preventive_measures=report.get("preventive_measures", []),
         when_to_seek_expert=report.get("when_to_seek_expert", ""),
         plain_summary=report.get("plain_summary", ""),
@@ -170,11 +199,51 @@ async def analyze_and_store_diagnosis(
             detail="Corrupted or unreadable image file. Please upload a valid photograph.",
         ) from exc
 
+    care_recs = dict(result.get("care_recommendations") or {})
+    suggested_rems = [dict(r) for r in (result.get("suggested_reminders") or [])]
+
+    if linked_plant is not None and care_recs:
+        sunlight_labels = {
+            "full_sun": "Full sun (6+ hrs direct light)",
+            "bright_indirect": "Bright indirect light",
+            "partial_shade": "Filtered / partial shade",
+            "low_light": "Low to medium indoor light",
+        }
+        sun_txt = sunlight_labels.get(linked_plant.sunlight, linked_plant.sunlight.replace("_", " "))
+        soil_txt = linked_plant.soil_type or "Breathable well-draining potting mix"
+        care_recs["watering"] = (
+            f"Estimated baseline for {linked_plant.name}: roughly every {linked_plant.watering_frequency_days} day(s) "
+            f"({linked_plant.watering_preference}). " + care_recs.get("watering", "")
+        ).strip()
+        care_recs["sunlight"] = (
+            f"Profile setting: {linked_plant.environment} ({sun_txt}). "
+            "Protect symptomatic leaves from harsh sudden midday glare."
+        )
+        care_recs["soil"] = (
+            f"Recorded medium: {soil_txt} in a {linked_plant.pot_size} container. Ensure drainage holes stay clear."
+        )
+        if linked_plant.location_detail:
+            care_recs["other"] = (
+                f"Placement ({linked_plant.location_detail}): inspect leaf undersides weekly and maintain gentle airflow."
+            )
+
+        for rem in suggested_rems:
+            title = str(rem.get("title") or "").strip()
+            if linked_plant.name not in title:
+                rem["title"] = f"{title} ({linked_plant.name})"
+
     report_payload = {
         "uncertainty_reasons": result.get("uncertainty_reasons", []),
+        "health_status_label": result.get("health_status_label", "Unable to Identify"),
+        "severity_level": result.get("severity_level", "Unable to determine"),
+        "issue_domain": result.get("issue_domain", ""),
         "symptoms": result.get("symptoms", []),
         "possible_causes": result.get("possible_causes", []),
         "recommended_solutions": result.get("recommended_solutions", []),
+        "what_to_avoid": result.get("what_to_avoid", []),
+        "recheck_window": result.get("recheck_window", ""),
+        "care_recommendations": care_recs or None,
+        "suggested_reminders": suggested_rems,
         "preventive_measures": result.get("preventive_measures", []),
         "when_to_seek_expert": result.get("when_to_seek_expert", ""),
         "plain_summary": result.get("plain_summary", ""),

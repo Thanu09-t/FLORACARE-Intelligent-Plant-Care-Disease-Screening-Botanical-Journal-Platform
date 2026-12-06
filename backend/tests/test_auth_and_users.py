@@ -355,3 +355,74 @@ def test_user_profile_update_and_avatar_upload(isolated_client):
     del_res = client.delete("/api/v1/users/me/avatar", headers=_csrf_headers(client))
     assert del_res.status_code == 200
     assert del_res.json()["profile"]["avatar_url"] is None
+
+
+def test_login_persistence_across_restart_validation_and_cache_headers(isolated_client):
+    client, _session_factory, _outbox = isolated_client
+
+    # Empty fields rejected cleanly with 422
+    empty_login = client.post(
+        "/api/v1/auth/login",
+        headers=_csrf_headers(client),
+        json={"email": "", "password": ""},
+    )
+    assert empty_login.status_code == 422
+
+    empty_reg = client.post(
+        "/api/v1/auth/register",
+        headers=_csrf_headers(client),
+        json={
+            "full_name": "",
+            "email": "",
+            "password": "",
+            "confirm_password": "",
+            "terms_accepted": False,
+        },
+    )
+    assert empty_reg.status_code == 422
+
+    # Register & verify private no-store cache headers + active /auth/me session
+    csrf_hdr = _csrf_headers(client)
+    reg_res = client.post(
+        "/api/v1/auth/register",
+        headers=csrf_hdr,
+        json={
+            "full_name": "Restart Persist User",
+            "email": "Persist.User@Example.Com",
+            "password": "FloraPersist2026!",
+            "confirm_password": "FloraPersist2026!",
+            "terms_accepted": True,
+        },
+    )
+    assert reg_res.status_code == 201
+    assert "no-store" in reg_res.headers.get("cache-control", "")
+
+    me_res = client.get("/api/v1/auth/me")
+    assert me_res.status_code == 200
+    assert me_res.json()["email"] == "persist.user@example.com"
+    assert "no-store" in me_res.headers.get("cache-control", "")
+
+    # Incorrect password returns exact friendly message
+    bad_pw = client.post(
+        "/api/v1/auth/login",
+        headers=_csrf_headers(client),
+        json={"email": "persist.user@example.com", "password": "WrongPassword99!"},
+    )
+    assert bad_pw.status_code == 401
+    assert bad_pw.json()["detail"] == "Invalid email or password"
+
+    # Case-insensitive email login succeeds and creates persistent session across app instance rebuild
+    good_login = client.post(
+        "/api/v1/auth/login",
+        headers=_csrf_headers(client),
+        json={"email": "PERSIST.USER@example.com", "password": "FloraPersist2026!", "remember_me": True},
+    )
+    assert good_login.status_code == 200
+    saved_cookies = dict(client.cookies)
+
+    restarted_app = create_app()
+    restarted_app.dependency_overrides[get_db] = client.app.dependency_overrides[get_db]
+    with TestClient(restarted_app, cookies=saved_cookies) as client2:
+        assert client2.get("/api/v1/auth/me").status_code == 200
+        assert client2.get("/pages/dashboard.html", follow_redirects=False).status_code == 200
+        assert client2.get("/api/v1/dashboard/overview").status_code == 200

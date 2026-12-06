@@ -229,21 +229,27 @@
 
         <div class="grid grid--2">
           <div class="form-group">
-            <label class="form-label" for="plant-watering-pref">Watering Preferences</label>
+            <label class="form-label" for="plant-watering-pref">Watering Instructions</label>
             <input
               id="plant-watering-pref"
               class="form-input"
               type="text"
-              value="Moderate — water when top 3–5 cm feel dry"
+              placeholder="Auto-estimated from plant type (or enter custom guidance)"
             />
           </div>
 
           <div class="form-group" data-field="watering_frequency_days">
-            <label class="form-label" for="plant-watering-days">Watering Interval (Days) *</label>
-            <input id="plant-watering-days" class="form-input" type="number" min="1" max="90" value="7" required />
+            <label class="form-label" for="plant-watering-days">Estimated Watering Interval (Days)</label>
+            <input id="plant-watering-days" class="form-input" type="number" min="1" max="90" placeholder="Auto-estimated (optional override)" />
+            <span class="caption" id="plant-schedule-preview">Select species, placement, and sunlight for an adaptive estimate.</span>
             <span class="form-feedback" aria-live="polite"></span>
           </div>
         </div>
+
+        <label class="cluster" style="cursor: pointer;" id="plant-auto-reminders-wrap">
+          <input id="plant-auto-reminders" type="checkbox" checked />
+          <span class="text-sm">Create smart follow-up reminders (fertilizing, leaf cleaning, pruning, pest inspection) based on plant type &amp; conditions</span>
+        </label>
 
         <div class="grid grid--2">
           <div class="form-group">

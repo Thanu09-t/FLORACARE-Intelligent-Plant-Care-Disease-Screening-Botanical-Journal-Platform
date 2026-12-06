@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class DatabaseStatus(BaseModel):
     dialect: str
     connected: bool
+    persistent: bool = True
 
 
 class SchedulerStatus(BaseModel):

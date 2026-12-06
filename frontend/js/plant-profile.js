@@ -15,6 +15,7 @@ import {
   getPlantCareRecommendations,
   getPlantDetail,
   getPlantReportPdfUrl,
+  listFilteredDiagnosisScans,
   snoozeCareTask,
   updatePlant,
   uploadPlantImage,
@@ -116,14 +117,41 @@ export function initPlantProfilePage() {
       }
 
       if (careGridEl) {
+        const nextWaterText = plant.next_watering_task
+          ? formatDueLabel(plant.next_watering_task.effective_due_at || plant.next_watering_task.due_at)
+          : plant.suggested_next_watering_at
+          ? `Est. ${formatDueLabel(plant.suggested_next_watering_at)}`
+          : `Every ${plant.watering_frequency_days} days`;
         careGridEl.replaceChildren(
           renderInfoItem("Sunlight", SUNLIGHT_LABELS[plant.sunlight] || plant.sunlight),
           renderInfoItem("Soil Type", plant.soil_type || "Standard well-draining mix"),
-          renderInfoItem("Watering Preference", plant.watering_preference),
+          renderInfoItem("Watering Frequency", `Every ~${plant.watering_frequency_days} days`),
+          renderInfoItem("Suggested Next Watering", nextWaterText),
+          renderInfoItem("Watering Guidance", plant.watering_preference),
           renderInfoItem("Last Watered", plant.last_watered_at ? formatShortDate(plant.last_watered_at) : "Not logged yet")
         );
       }
 
+      const wateringSummaryEl = document.querySelector("#plant-watering-summary");
+      if (wateringSummaryEl) {
+        const wateringLogs = (plant.previous_activities || []).filter((t) => t.task_type === "watering");
+        const lastStr = plant.last_watered_at
+          ? formatShortDate(plant.last_watered_at)
+          : wateringLogs[0]
+          ? formatShortDate(wateringLogs[0].completed_at)
+          : "Not logged yet";
+        const nextStr = plant.next_watering_task
+          ? formatDueLabel(plant.next_watering_task.effective_due_at || plant.next_watering_task.due_at)
+          : plant.suggested_next_watering_at
+          ? `Est. ${formatDueLabel(plant.suggested_next_watering_at)}`
+          : `Every ${plant.watering_frequency_days} days`;
+        wateringSummaryEl.innerHTML = `<div class="stack stack--sm"><span class="text-sm"><strong>Last Watered:</strong> ${lastStr} · <strong>Suggested Next:</strong> ${nextStr} (${plant.watering_frequency_days}d cadence)</span><span class="caption">${plant.soil_check_notice || "Estimated schedule — check the top 3–5 cm of soil before watering."}</span></div>`;
+      }
+
+      const doctorHeroLink = document.querySelector("#profile-doctor-link");
+      if (doctorHeroLink) doctorHeroLink.href = `./plant-doctor.html?plant_id=${plant.id}`;
+      const doctorInlineLink = document.querySelector("#profile-doctor-inline-link");
+      if (doctorInlineLink) doctorInlineLink.href = `./plant-doctor.html?plant_id=${plant.id}`;
       const growthLink = document.querySelector("#profile-growth-link");
       if (growthLink) growthLink.href = `./growth-journal.html?plant_id=${plant.id}`;
       const rescueLink = document.querySelector("#profile-rescue-link");
@@ -274,16 +302,57 @@ export function initPlantProfilePage() {
         }
       }
 
-      // Diagnosis History
+      // Diagnosis History (Manual Health Reports + Linked AI Plant Doctor Scans)
       if (diagnosisList) {
         diagnosisList.replaceChildren();
-        if (plant.diagnosis_history.length === 0) {
+        const linkedScans = await listFilteredDiagnosisScans({ plant_id: plant.id }).catch(() => []);
+        if (plant.diagnosis_history.length === 0 && linkedScans.length === 0) {
           const p = document.createElement("p");
           p.className = "text-sm";
           p.textContent =
-            "No diagnosis reports recorded yet. Log a manual health check below or visit AI Plant Doctor.";
+            "No diagnosis reports recorded yet. Log a manual health check below or scan a leaf in AI Plant Doctor.";
           diagnosisList.appendChild(p);
         } else {
+          linkedScans.forEach((scan) => {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            const left = document.createElement("div");
+            left.className = "activity-item__main";
+            const title = document.createElement("strong");
+            title.className = "text-sm";
+            title.textContent = `AI Scan: ${scan.most_likely_problem}`;
+            const meta = document.createElement("span");
+            meta.className = "caption";
+            meta.textContent = `${formatShortDate(scan.created_at)} · Severity: ${
+              scan.severity_level || "Unable to determine"
+            }${scan.observation_notes ? ` · Note: ${scan.observation_notes}` : ""}`;
+            left.append(title, meta);
+
+            const badge = document.createElement("span");
+            const lbl = scan.health_status_label || "Unable to Identify";
+            badge.className = `badge ${
+              lbl === "Healthy"
+                ? "badge--forest"
+                : lbl === "Needs Attention"
+                ? "badge--terracotta"
+                : lbl === "Possible Disease"
+                ? "badge--danger"
+                : "badge--neutral"
+            }`;
+            badge.textContent = lbl;
+
+            const thumbLink = document.createElement("a");
+            thumbLink.href = `./diagnosis-history.html?scan_id=${scan.id}`;
+            thumbLink.className = "btn btn--ghost btn--sm";
+            thumbLink.textContent = "Inspect Scan";
+
+            const right = document.createElement("div");
+            right.className = "cluster";
+            right.append(badge, thumbLink);
+            row.append(left, right);
+            diagnosisList.appendChild(row);
+          });
+
           plant.diagnosis_history.forEach((rep) => {
             const row = document.createElement("div");
             row.className = "activity-item";

@@ -93,12 +93,8 @@ class PlantCreateRequest(BaseModel):
     pot_size: PotSize = "medium"
     last_watered_at: datetime | None = None
     soil_moisture_note: str | None = Field(default=None, max_length=200)
-    watering_preference: str = Field(
-        default="Moderate — water when top 3–5 cm feel dry",
-        min_length=2,
-        max_length=120,
-    )
-    watering_frequency_days: int = Field(default=7, ge=1, le=90)
+    watering_preference: str | None = Field(default=None, max_length=120)
+    watering_frequency_days: int | None = Field(default=None, ge=1, le=90)
     health_status: HealthStatus = "healthy"
     notes: str | None = Field(default=None, max_length=2000)
 
@@ -122,6 +118,14 @@ class PlantCreateRequest(BaseModel):
             return None
         cleaned = value.strip()
         return cleaned or None
+
+
+class ScheduleEstimateResponse(BaseModel):
+    recommended_frequency_days: int
+    watering_preference: str
+    watering_instructions: str
+    soil_check_notice: str
+    confidence_basis: str
 
 
 class PlantUpdateRequest(BaseModel):
@@ -397,6 +401,15 @@ class PlantSummaryResponse(BaseModel):
     notes: str | None = None
     primary_image_url: str | None = None
     next_due_task: CareTaskResponse | None = None
+    next_watering_task: CareTaskResponse | None = None
+    suggested_next_watering_at: datetime | None = None
+    upcoming_tasks_count: int = 0
+    upcoming_activities: list[CareTaskResponse] = []
+    latest_diagnosis: str | None = None
+    latest_diagnosis_status: str | None = None
+    soil_check_notice: str = (
+        "Estimated schedule — check the top 3–5 cm of soil before watering when soil moisture is unknown."
+    )
     needs_watering: bool
     created_at: datetime
     updated_at: datetime

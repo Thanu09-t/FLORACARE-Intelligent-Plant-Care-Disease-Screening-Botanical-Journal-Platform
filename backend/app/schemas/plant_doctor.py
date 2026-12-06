@@ -22,8 +22,29 @@ class ImageQualitySummary(BaseModel):
     mean_brightness: float
     contrast_std: float
     foliage_ratio: float
+    healthy_green_ratio: float = 0.0
+    yellow_chlorosis_ratio: float = 0.0
+    brown_necrosis_ratio: float = 0.0
     issues: list[str]
     feedback: list[str]
+
+
+class CareRecommendationsBlock(BaseModel):
+    watering: str
+    sunlight: str
+    soil: str
+    fertilizer: str
+    other: str
+
+
+class SuggestedCareReminder(BaseModel):
+    task_type: str
+    title: str
+    reason: str
+    due_in_days: int = 1
+    recurrence_unit: str = "none"
+    recurrence_interval: int = 1
+    notes: str = ""
 
 
 class AlternativeDiagnosis(BaseModel):
@@ -74,9 +95,16 @@ class DiagnosisScanResponse(BaseModel):
     quality: ImageQualitySummary
     alternatives: list[AlternativeDiagnosis]
     uncertainty_reasons: list[str]
+    health_status_label: str = "Unable to Identify"
+    severity_level: str = "Unable to determine"
+    issue_domain: str = ""
     symptoms: list[str]
     possible_causes: list[str]
     recommended_solutions: list[str]
+    what_to_avoid: list[str] = []
+    recheck_window: str = ""
+    care_recommendations: CareRecommendationsBlock | None = None
+    suggested_reminders: list[SuggestedCareReminder] = []
     preventive_measures: list[str]
     when_to_seek_expert: str
     plain_summary: str

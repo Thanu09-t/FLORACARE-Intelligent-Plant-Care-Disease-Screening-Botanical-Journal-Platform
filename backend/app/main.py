@@ -73,6 +73,7 @@ async def _serve_protected_page(
         return RedirectResponse(
             url=f"/pages/login.html?next={quote(target, safe='/?=&')}",
             status_code=303,
+            headers={"Cache-Control": "private, no-store"},
         )
 
     page_path = FRONTEND_DIR / "pages" / page_filename
@@ -128,6 +129,7 @@ def create_app() -> FastAPI:
                 return RedirectResponse(
                     url=f"/pages/login.html?next={quote(target, safe='/?=&')}",
                     status_code=303,
+                    headers={"Cache-Control": "private, no-store"},
                 )
             db_provider = request.app.dependency_overrides.get(get_db, get_db)
             async with aclosing(db_provider()) as db_gen:

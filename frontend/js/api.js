@@ -75,22 +75,43 @@ export async function ensureCsrfToken(forceRefresh = false) {
   }
 
   const url = `${APP_CONFIG.apiBaseUrl}${APP_CONFIG.apiV1Prefix}/auth/csrf`;
-  const response = await fetch(url, {
-    method: "GET",
-    credentials: "include",
-    headers: { Accept: "application/json" },
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), APP_CONFIG.requestTimeoutMs);
 
-  if (!response.ok) {
-    throw new ApiError("Unable to prepare secure session. Refresh the page and try again.", {
-      status: response.status,
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
     });
-  }
 
-  const data = await response.json();
-  const headerToken = response.headers.get("X-CSRF-Token");
-  cachedCsrfToken = headerToken || data.csrf_token || readCookie("floracare_csrf") || "";
-  return cachedCsrfToken;
+    if (!response.ok) {
+      throw new ApiError("Unable to prepare secure session. Please refresh and try again.", {
+        status: response.status,
+      });
+    }
+
+    const data = await response.json();
+    const headerToken = response.headers.get("X-CSRF-Token");
+    cachedCsrfToken = headerToken || data.csrf_token || readCookie("floracare_csrf") || "";
+    return cachedCsrfToken;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (error?.name === "AbortError") {
+      throw new ApiError("Request timed out. Unable to connect. Please try again later.", {
+        isNetworkError: true,
+      });
+    }
+    throw new ApiError("Unable to connect. Please try again later.", {
+      isNetworkError: true,
+      details: error?.message,
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 /**
@@ -115,13 +136,6 @@ export async function apiRequest(path, options = {}) {
     ...headers,
   };
 
-  if (MUTATING_METHODS.has(method)) {
-    const csrfToken = await ensureCsrfToken(false);
-    if (csrfToken) {
-      requestHeaders["X-CSRF-Token"] = csrfToken;
-    }
-  }
-
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -129,6 +143,13 @@ export async function apiRequest(path, options = {}) {
   const url = `${APP_CONFIG.apiBaseUrl}${APP_CONFIG.apiV1Prefix}${normalizedPath}`;
 
   try {
+    if (MUTATING_METHODS.has(method)) {
+      const csrfToken = await ensureCsrfToken(false);
+      if (csrfToken) {
+        requestHeaders["X-CSRF-Token"] = csrfToken;
+      }
+    }
+
     const response = await fetch(url, {
       ...fetchOptions,
       method,
@@ -148,8 +169,8 @@ export async function apiRequest(path, options = {}) {
 
     const contentType = response.headers.get("content-type") || "";
     const payload = contentType.includes("application/json")
-      ? await response.json()
-      : await response.text();
+      ? await response.json().catch(() => null)
+      : await response.text().catch(() => "");
 
     if (!response.ok) {
       if (
@@ -175,19 +196,16 @@ export async function apiRequest(path, options = {}) {
       throw error;
     }
 
-    if (error.name === "AbortError") {
-      throw new ApiError("That request took too long. Please try again.", {
+    if (error?.name === "AbortError") {
+      throw new ApiError("That request took too long. Please try again later.", {
         isNetworkError: true,
       });
     }
 
-    throw new ApiError(
-      "Unable to reach FLORACARE right now. Make sure the website server is running.",
-      {
-        isNetworkError: true,
-        details: error.message,
-      }
-    );
+    throw new ApiError("Unable to connect. Please try again later.", {
+      isNetworkError: true,
+      details: error?.message,
+    });
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -278,6 +296,17 @@ export function createPlant(payload) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function estimatePlantSchedule(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.species) qs.set("species", params.species);
+  if (params.category) qs.set("category", params.category);
+  if (params.environment) qs.set("environment", params.environment);
+  if (params.sunlight) qs.set("sunlight", params.sunlight);
+  if (params.soil_type) qs.set("soil_type", params.soil_type);
+  if (params.pot_size) qs.set("pot_size", params.pot_size);
+  return apiRequest(`/plants/estimate-schedule?${qs.toString()}`, { method: "GET" });
 }
 
 export function updatePlant(plantId, payload) {

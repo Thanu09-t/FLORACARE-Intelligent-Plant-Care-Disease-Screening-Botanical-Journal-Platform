@@ -415,6 +415,7 @@ def test_overdue_notifications_deduplication_email_push_and_isolation(reminders_
         assert notifs_a["unread_count"] == 2
         notif_id = notifs_a["items"][0]["id"]
         assert "push" in notifs_a["items"][0]["channels"]
+        assert any("It's time to check your" in n["message"] for n in notifs_a["items"])
 
         # User B must NEVER see or read User A's notifications
         _register_user(client_b, "User B", "userb@example.com")

@@ -25,6 +25,7 @@ from app.schemas.plant import (
     PlantImageResponse,
     PlantSummaryResponse,
     PlantUpdateRequest,
+    ScheduleEstimateResponse,
     SuggestedScheduleItem,
 )
 from app.services.care_intelligence import compute_personalized_care
@@ -36,6 +37,7 @@ from app.services.plant_service import (
     create_plant,
     delete_plant,
     delete_plant_image,
+    estimate_initial_watering_plan,
     get_owned_plant,
     get_plant_detail,
     list_user_plants,
@@ -86,6 +88,31 @@ async def create_my_plant(
 ) -> PlantDetailResponse:
     """Create a user-owned plant and schedule its initial watering reminder."""
     return await create_plant(db, user, payload)
+
+
+@router.get(
+    "/estimate-schedule",
+    response_model=ScheduleEstimateResponse,
+    summary="Preview adaptive initial watering schedule from plant conditions",
+)
+async def estimate_schedule_preview(
+    species: str | None = Query(default=None, max_length=160),
+    category: str = Query(default="foliage", max_length=40),
+    environment: str = Query(default="indoor", max_length=20),
+    sunlight: str = Query(default="bright_indirect", max_length=40),
+    soil_type: str | None = Query(default=None, max_length=120),
+    pot_size: str = Query(default="medium", max_length=20),
+    _user: User = Depends(get_current_user),
+) -> ScheduleEstimateResponse:
+    """Preview an estimated watering interval and soil-check notice from species and conditions."""
+    return estimate_initial_watering_plan(
+        species=species,
+        category=category,
+        environment=environment,
+        sunlight=sunlight,
+        soil_type=soil_type,
+        pot_size=pot_size,
+    )
 
 
 @router.get(

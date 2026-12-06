@@ -472,8 +472,12 @@ export async function initDashboardPage() {
       await logoutAccount();
       window.location.href = "./login.html";
     } catch (error) {
+      if (error?.status === 401) {
+        window.location.href = "./login.html";
+        return;
+      }
       setButtonLoading(logoutBtn, false);
-      showToast(error.message, { variant: "terracotta" });
+      showToast(error?.message || "Unable to sign out right now.", { variant: "terracotta" });
     }
   });
 }

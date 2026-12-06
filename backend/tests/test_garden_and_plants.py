@@ -398,3 +398,71 @@ def test_strict_cross_user_plant_and_image_isolation(garden_env):
             ).status_code
             == 404
         )
+
+
+def test_smart_watering_estimates_and_enriched_garden_summary(garden_env):
+    test_app, _ = garden_env
+
+    with TestClient(test_app) as client:
+        _register_and_login(client, "Maya Smart", "maya_smart@example.com")
+
+        # 1. Schedule estimation adapts across species, category, sunlight, and placement
+        est_succ = client.get(
+            "/api/v1/plants/estimate-schedule",
+            params={"species": "Aloe vera", "category": "succulent", "environment": "indoor"},
+        )
+        est_fern = client.get(
+            "/api/v1/plants/estimate-schedule",
+            params={"species": "Boston Fern", "category": "fern", "environment": "indoor"},
+        )
+        assert est_succ.status_code == 200
+        assert est_fern.status_code == 200
+        assert est_succ.json()["recommended_frequency_days"] > est_fern.json()["recommended_frequency_days"]
+        assert "top 3–5 cm" in est_succ.json()["soil_check_notice"]
+
+        # 2. Creating plants without watering_frequency_days assigns tailored initial intervals
+        res_cactus = client.post(
+            "/api/v1/plants",
+            headers=_csrf_headers(client),
+            json={
+                "name": "Window Aloe",
+                "species": "Aloe vera",
+                "category": "succulent",
+                "environment": "indoor",
+                "sunlight": "bright_indirect",
+            },
+        )
+        res_fern = client.post(
+            "/api/v1/plants",
+            headers=_csrf_headers(client),
+            json={
+                "name": "Bath Fern",
+                "species": "Boston Fern",
+                "category": "fern",
+                "environment": "indoor",
+                "sunlight": "partial_shade",
+            },
+        )
+        assert res_cactus.status_code == 201, res_cactus.text
+        assert res_fern.status_code == 201, res_fern.text
+        cactus_data = res_cactus.json()
+        fern_data = res_fern.json()
+        assert cactus_data["acquired_date"] is not None
+        assert cactus_data["watering_frequency_days"] > fern_data["watering_frequency_days"]
+
+        # 3. Record a manual health observation and inspect enriched My Garden cards API
+        rep_res = client.post(
+            f"/api/v1/plants/{cactus_data['id']}/health-reports",
+            headers=_csrf_headers(client),
+            json={"status": "needs_attention", "summary": "Lower leaf tip browning"},
+        )
+        assert rep_res.status_code == 201
+
+        list_res = client.get("/api/v1/plants")
+        assert list_res.status_code == 200
+        by_name = {p["name"]: p for p in list_res.json()}
+        assert by_name["Window Aloe"]["next_watering_task"] is not None
+        assert by_name["Window Aloe"]["upcoming_tasks_count"] >= 1
+        assert len(by_name["Window Aloe"]["upcoming_activities"]) >= 1
+        assert by_name["Window Aloe"]["latest_diagnosis"] == "Lower leaf tip browning"
+        assert "Estimated schedule" in by_name["Window Aloe"]["soil_check_notice"]

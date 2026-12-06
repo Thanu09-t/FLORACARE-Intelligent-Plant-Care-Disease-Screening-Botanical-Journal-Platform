@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import ensure_utc, utc_now
+from app.models.diagnosis import DiagnosisScan
 from app.models.plant import CareTask, Plant, PlantHealthReport, PlantImage
 from app.models.user import User
 from app.schemas.plant import (
@@ -24,6 +25,7 @@ from app.schemas.plant import (
     PlantImageResponse,
     PlantSummaryResponse,
     PlantUpdateRequest,
+    ScheduleEstimateResponse,
 )
 from app.services.recurrence import (
     calculate_next_due_at,
@@ -108,7 +110,83 @@ def serialize_health_report(report: PlantHealthReport, plant_name: str) -> Healt
     )
 
 
-def serialize_plant_summary(plant: Plant, upcoming_tasks: list[CareTask]) -> PlantSummaryResponse:
+def estimate_initial_watering_plan(
+    *,
+    name: str = "Plant",
+    species: str | None = None,
+    category: str = "foliage",
+    environment: str = "indoor",
+    sunlight: str = "bright_indirect",
+    soil_type: str | None = None,
+    pot_size: str = "medium",
+    location_detail: str | None = None,
+) -> ScheduleEstimateResponse:
+    """Compute a conservative initial watering interval & care note from plant attributes."""
+    from app.services.schedule_intelligence import suggest_schedules_for_plant
+
+    preview_plant = Plant(
+        user_id=0,
+        name=name,
+        species=species,
+        category=category,
+        environment=environment,
+        sunlight=sunlight,
+        soil_type=soil_type,
+        pot_size=pot_size,
+        location_detail=location_detail,
+        watering_preference="Moderate",
+        watering_frequency_days=7,
+    )
+    suggestions = suggest_schedules_for_plant(preview_plant)
+    watering_item = next((s for s in suggestions if s.task_type == "watering"), None)
+    if watering_item:
+        if watering_item.recurrence_unit == "weekly":
+            freq_days = watering_item.recurrence_interval * 7
+        elif watering_item.recurrence_unit == "daily":
+            freq_days = watering_item.recurrence_interval
+        elif watering_item.recurrence_unit == "monthly":
+            freq_days = watering_item.recurrence_interval * 30
+        else:
+            freq_days = watering_item.recurrence_interval
+    else:
+        freq_days = 7
+
+    pref_text = (
+        f"Every ~{freq_days} days — check top 3–5 cm of soil before watering"
+        if freq_days >= 4
+        else f"Every ~{freq_days} days — keep top soil lightly moist without soggy standing water"
+    )
+    basis = (
+        watering_item.rationale
+        if watering_item and watering_item.rationale
+        else (
+            f"Estimated from {category} plant category, {environment} placement, "
+            f"{sunlight.replace('_', ' ')} light, and {pot_size} pot size."
+        )
+    )
+
+    return ScheduleEstimateResponse(
+        recommended_frequency_days=max(1, min(90, freq_days)),
+        watering_preference=pref_text,
+        watering_instructions=(
+            watering_item.rationale
+            if watering_item and watering_item.rationale
+            else "Check topsoil moisture 3–5 cm deep before watering and empty saucer runoff."
+        ),
+        soil_check_notice=(
+            "Estimated schedule — because actual soil moisture is unknown, always test the top 3–5 cm of soil before watering."
+        ),
+        confidence_basis=basis,
+    )
+
+
+def serialize_plant_summary(
+    plant: Plant,
+    upcoming_tasks: list[CareTask],
+    *,
+    latest_diagnosis: str | None = None,
+    latest_diagnosis_status: str | None = None,
+) -> PlantSummaryResponse:
     primary_img = next((img for img in plant.images if img.is_primary), None)
     if primary_img is None and plant.images:
         primary_img = plant.images[0]
@@ -118,6 +196,23 @@ def serialize_plant_summary(plant: Plant, upcoming_tasks: list[CareTask]) -> Pla
         key=lambda t: effective_due_utc(t.due_at, t.snoozed_until),
     )
     next_task = serialize_care_task(ordered_tasks[0], plant.name) if ordered_tasks else None
+    next_watering_raw = next((t for t in ordered_tasks if t.task_type == "watering"), None)
+    next_watering_task = (
+        serialize_care_task(next_watering_raw, plant.name) if next_watering_raw else None
+    )
+    suggested_next = (
+        next_watering_raw.due_at
+        if next_watering_raw is not None
+        else (
+            (plant.last_watered_at or plant.created_at)
+            + timedelta(days=max(1, plant.watering_frequency_days))
+        )
+    )
+    soil_notice = (
+        f"Latest soil note: {plant.soil_moisture_note} — always confirm the top 3–5 cm before watering."
+        if plant.soil_moisture_note
+        else "Estimated schedule — check the top 3–5 cm of soil before watering when soil moisture is unknown."
+    )
     needs_watering = any(
         t.task_type == "watering"
         and classify_task_state(
@@ -149,6 +244,13 @@ def serialize_plant_summary(plant: Plant, upcoming_tasks: list[CareTask]) -> Pla
         notes=plant.notes,
         primary_image_url=_image_url(plant.id, primary_img.id) if primary_img else None,
         next_due_task=next_task,
+        next_watering_task=next_watering_task,
+        suggested_next_watering_at=suggested_next,
+        upcoming_tasks_count=len(ordered_tasks),
+        upcoming_activities=[serialize_care_task(t, plant.name) for t in ordered_tasks[:3]],
+        latest_diagnosis=latest_diagnosis,
+        latest_diagnosis_status=latest_diagnosis_status,
+        soil_check_notice=soil_notice,
         needs_watering=needs_watering,
         created_at=plant.created_at,
         updated_at=plant.updated_at,
@@ -228,8 +330,62 @@ async def list_user_plants(
     for task in tasks:
         tasks_by_plant.setdefault(task.plant_id, []).append(task)
 
+    latest_diag_by_plant: dict[int, tuple[str, str | None, datetime]] = {}
+    reports = list(
+        (
+            await db.scalars(
+                select(PlantHealthReport)
+                .where(
+                    PlantHealthReport.user_id == user_id,
+                    PlantHealthReport.plant_id.in_(plant_ids),
+                )
+                .order_by(desc(PlantHealthReport.created_at))
+            )
+        ).all()
+    )
+    for rep in reports:
+        if rep.plant_id not in latest_diag_by_plant:
+            latest_diag_by_plant[rep.plant_id] = (
+                rep.summary,
+                rep.status,
+                ensure_utc(rep.created_at),
+            )
+
+    scans = list(
+        (
+            await db.scalars(
+                select(DiagnosisScan)
+                .where(
+                    DiagnosisScan.user_id == user_id,
+                    DiagnosisScan.plant_id.in_(plant_ids),
+                )
+                .order_by(desc(DiagnosisScan.created_at))
+            )
+        ).all()
+    )
+    for sc in scans:
+        if sc.plant_id is None:
+            continue
+        sc_time = ensure_utc(sc.created_at)
+        existing = latest_diag_by_plant.get(sc.plant_id)
+        if existing is None or sc_time > existing[2]:
+            latest_diag_by_plant[sc.plant_id] = (
+                sc.most_likely_problem,
+                sc.outcome_status,
+                sc_time,
+            )
+
     return [
-        serialize_plant_summary(plant, tasks_by_plant.get(plant.id, []))
+        serialize_plant_summary(
+            plant,
+            tasks_by_plant.get(plant.id, []),
+            latest_diagnosis=(
+                latest_diag_by_plant[plant.id][0] if plant.id in latest_diag_by_plant else None
+            ),
+            latest_diagnosis_status=(
+                latest_diag_by_plant[plant.id][1] if plant.id in latest_diag_by_plant else None
+            ),
+        )
         for plant in plants
     ]
 
@@ -272,7 +428,25 @@ async def get_plant_detail(
         ).all()
     )
 
-    summary = serialize_plant_summary(plant, upcoming)
+    latest_scan = await db.scalar(
+        select(DiagnosisScan)
+        .where(DiagnosisScan.user_id == user_id, DiagnosisScan.plant_id == plant.id)
+        .order_by(desc(DiagnosisScan.created_at))
+        .limit(1)
+    )
+    latest_diag_text: str | None = reports[0].summary if reports else None
+    latest_diag_status: str | None = reports[0].status if reports else None
+    if latest_scan is not None:
+        if not reports or ensure_utc(latest_scan.created_at) >= ensure_utc(reports[0].created_at):
+            latest_diag_text = latest_scan.most_likely_problem
+            latest_diag_status = latest_scan.outcome_status
+
+    summary = serialize_plant_summary(
+        plant,
+        upcoming,
+        latest_diagnosis=latest_diag_text,
+        latest_diagnosis_status=latest_diag_status,
+    )
     return PlantDetailResponse(
         **summary.model_dump(),
         images=[serialize_image(img) for img in plant.images],
@@ -287,6 +461,23 @@ async def create_plant(
 ) -> PlantDetailResponse:
     """Create a plant and its initial recurring watering reminder."""
     user_tz = (user.profile.timezone if user.profile else "UTC") or "UTC"
+    estimated = estimate_initial_watering_plan(
+        name=payload.name,
+        species=payload.species,
+        category=payload.category,
+        environment=payload.environment,
+        sunlight=payload.sunlight,
+        soil_type=payload.soil_type,
+        pot_size=payload.pot_size,
+        location_detail=payload.location_detail,
+    )
+    resolved_freq = payload.watering_frequency_days or estimated.recommended_frequency_days
+    resolved_pref = (
+        payload.watering_preference.strip()
+        if payload.watering_preference and len(payload.watering_preference.strip()) >= 2
+        else estimated.watering_preference
+    )
+    last_watered = ensure_utc(payload.last_watered_at) if payload.last_watered_at else None
 
     plant = Plant(
         user_id=user.id,
@@ -294,13 +485,14 @@ async def create_plant(
         species=payload.species,
         category=payload.category,
         environment=payload.environment,
-        acquired_date=payload.acquired_date,
+        acquired_date=payload.acquired_date or date.today(),
         location_detail=payload.location_detail,
         sunlight=payload.sunlight,
         soil_type=payload.soil_type,
-        watering_preference=payload.watering_preference,
-        watering_frequency_days=payload.watering_frequency_days,
+        watering_preference=resolved_pref,
+        watering_frequency_days=resolved_freq,
         pot_size=payload.pot_size,
+        last_watered_at=last_watered,
         soil_moisture_note=payload.soil_moisture_note,
         health_status=payload.health_status,
         notes=payload.notes,
@@ -308,16 +500,21 @@ async def create_plant(
     db.add(plant)
     await db.flush()
 
+    initial_anchor = last_watered or utc_now()
+    initial_due = initial_anchor + timedelta(days=resolved_freq)
+    if initial_due < utc_now() - timedelta(days=1):
+        initial_due = utc_now() + timedelta(hours=2)
+
     initial_watering = CareTask(
         plant_id=plant.id,
         user_id=user.id,
         task_type="watering",
         title=f"Water {plant.name}",
-        notes=plant.watering_preference,
-        due_at=utc_now() + timedelta(days=plant.watering_frequency_days),
+        notes=f"{estimated.watering_instructions} ({estimated.soil_check_notice})",
+        due_at=initial_due,
         recurrence_unit="custom_days",
-        recurrence_interval=plant.watering_frequency_days,
-        recurrence_days=plant.watering_frequency_days,
+        recurrence_interval=resolved_freq,
+        recurrence_days=resolved_freq,
         task_timezone=user_tz,
     )
     db.add(initial_watering)

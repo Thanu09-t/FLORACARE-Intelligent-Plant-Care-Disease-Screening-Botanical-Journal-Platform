@@ -30,29 +30,39 @@ from app.services.user_service import serialize_user
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
 
-def _set_csrf_cookie(response: Response, csrf_token: str) -> None:
+def _cookie_is_secure(request: Request) -> bool:
+    """Use Secure cookies on HTTPS origins while preserving plain-HTTP local dev cookies."""
+    proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "http").split(",")[0].strip().lower()
+    return proto == "https"
+
+
+def _set_csrf_cookie(response: Response, request: Request, csrf_token: str) -> None:
     settings = get_settings()
     response.headers["X-CSRF-Token"] = csrf_token
+    response.headers["Cache-Control"] = "private, no-store"
     response.set_cookie(
         key=settings.csrf_cookie_name,
         value=csrf_token,
         httponly=False,
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=_cookie_is_secure(request),
         path="/",
     )
 
 
-def _set_session_cookie(response: Response, raw_token: str, *, remember_me: bool) -> None:
+def _set_session_cookie(
+    response: Response, request: Request, raw_token: str, *, remember_me: bool
+) -> None:
     settings = get_settings()
     max_age = settings.remember_me_days * 86400 if remember_me else None
+    response.headers["Cache-Control"] = "private, no-store"
     response.set_cookie(
         key=settings.session_cookie_name,
         value=raw_token,
         max_age=max_age,
         httponly=True,
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=_cookie_is_secure(request),
         path="/",
     )
 
@@ -63,7 +73,7 @@ async def get_csrf_token(request: Request, response: Response) -> CsrfTokenRespo
     settings = get_settings()
     existing = request.cookies.get(settings.csrf_cookie_name)
     token = existing or generate_csrf_token()
-    _set_csrf_cookie(response, token)
+    _set_csrf_cookie(response, request, token)
     return CsrfTokenResponse(csrf_token=token)
 
 
@@ -88,8 +98,8 @@ async def register(
         remember_me=False,
         user_agent=request.headers.get("user-agent"),
     )
-    _set_session_cookie(response, raw_token, remember_me=False)
-    _set_csrf_cookie(response, generate_csrf_token())
+    _set_session_cookie(response, request, raw_token, remember_me=False)
+    _set_csrf_cookie(response, request, generate_csrf_token())
     return serialize_user(user)
 
 
@@ -113,8 +123,8 @@ async def login(
         remember_me=payload.remember_me,
         user_agent=request.headers.get("user-agent"),
     )
-    _set_session_cookie(response, raw_token, remember_me=payload.remember_me)
-    _set_csrf_cookie(response, generate_csrf_token())
+    _set_session_cookie(response, request, raw_token, remember_me=payload.remember_me)
+    _set_csrf_cookie(response, request, generate_csrf_token())
     return serialize_user(user)
 
 
@@ -125,6 +135,7 @@ async def login(
     summary="Revoke active session and clear session cookie",
 )
 async def logout(
+    request: Request,
     response: Response,
     session_pair: tuple[User, UserSession] = Depends(get_current_session),
     db: AsyncSession = Depends(get_db),
@@ -138,16 +149,20 @@ async def logout(
         key=settings.session_cookie_name,
         path="/",
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=_cookie_is_secure(request),
         httponly=True,
     )
-    _set_csrf_cookie(response, generate_csrf_token())
+    _set_csrf_cookie(response, request, generate_csrf_token())
     return MessageResponse(message="You have been signed out.")
 
 
 @router.get("/me", response_model=UserResponse, summary="Get authenticated user")
-async def read_current_user(user: User = Depends(get_current_user)) -> UserResponse:
+async def read_current_user(
+    response: Response,
+    user: User = Depends(get_current_user),
+) -> UserResponse:
     """Return the currently authenticated user profile."""
+    response.headers["Cache-Control"] = "private, no-store"
     return serialize_user(user)
 
 

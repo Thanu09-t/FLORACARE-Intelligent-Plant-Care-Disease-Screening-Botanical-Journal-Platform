@@ -5,12 +5,14 @@
  */
 
 import {
+  addPlantCareTask,
   deleteDiagnosisScan,
   diagnosePlantPhoto,
   fetchCurrentUser,
   fetchPlantDoctorStatus,
   listDiagnosisScans,
   listPlants,
+  updateDiagnosisObservation,
 } from "./api.js";
 import { APP_CONFIG } from "./config.js";
 import { formatShortDate } from "./plant-formatters.js";
@@ -20,7 +22,21 @@ const OUTCOME_BADGE_MAP = {
   diagnosed: { label: "Screening Complete", cls: "badge--forest" },
   uncertain: { label: "Uncertain · Not Forced", cls: "badge--terracotta" },
   unsuitable_image: { label: "Photo Unsuitable", cls: "badge--danger" },
-  model_not_trained: { label: "Quality Check Only", cls: "badge--neutral" },
+  model_not_trained: { label: "AI Screening Limited", cls: "badge--neutral" },
+};
+
+const HEALTH_LABEL_CLASS_MAP = {
+  Healthy: "badge--forest",
+  "Needs Attention": "badge--terracotta",
+  "Possible Disease": "badge--danger",
+  "Unable to Identify": "badge--neutral",
+};
+
+const SEVERITY_CLASS_MAP = {
+  Low: "badge--sage",
+  Moderate: "badge--terracotta",
+  High: "badge--danger",
+  "Unable to determine": "badge--neutral",
 };
 
 function resolveScanImageUrl(url) {
@@ -68,6 +84,7 @@ export function initPlantDoctorWorkspace() {
   let mediaStream = null;
   let isAuthenticated = false;
   let lastInputMode = "upload";
+  let loadedPlants = [];
 
   const revokePreview = () => {
     if (previewObjectUrl) {
@@ -220,25 +237,53 @@ export function initPlantDoctorWorkspace() {
       label: scan.outcome_status,
       cls: "badge--neutral",
     };
+    const healthStatusLabel =
+      scan.health_status_label ||
+      (scan.outcome_status === "diagnosed" && scan.disease_category === "healthy"
+        ? "Healthy"
+        : scan.outcome_status === "diagnosed"
+        ? "Possible Disease"
+        : "Unable to Identify");
+    const severityLevel =
+      scan.severity_level ||
+      (healthStatusLabel === "Healthy" ? "Low" : "Unable to determine");
 
     const header = document.createElement("div");
     header.className = "card__header";
     const hWrap = document.createElement("div");
     hWrap.className = "stack stack--sm";
+
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "eyebrow";
+    eyebrow.textContent = "Plant Health Analysis";
+
+    const badgeRow = document.createElement("div");
+    badgeRow.className = "cluster";
     const statusBadge = document.createElement("span");
-    statusBadge.className = `badge ${badgeInfo.cls}`;
-    statusBadge.textContent = badgeInfo.label;
+    statusBadge.className = `badge ${HEALTH_LABEL_CLASS_MAP[healthStatusLabel] || badgeInfo.cls}`;
+    statusBadge.textContent = healthStatusLabel;
+
+    const sevBadge = document.createElement("span");
+    sevBadge.className = `badge ${SEVERITY_CLASS_MAP[severityLevel] || "badge--neutral"}`;
+    sevBadge.textContent = `Severity: ${severityLevel}`;
+
+    const modeBadge = document.createElement("span");
+    modeBadge.className = `badge ${badgeInfo.cls}`;
+    modeBadge.textContent = badgeInfo.label;
+    badgeRow.append(statusBadge, sevBadge, modeBadge);
 
     const title = document.createElement("h2");
     title.className = "subsection-title";
     title.textContent = scan.most_likely_problem;
-    hWrap.append(statusBadge, title);
+    hWrap.append(eyebrow, badgeRow, title);
 
-    if (scan.identified_plant) {
+    if (scan.identified_plant || scan.plant_name) {
       const plantLine = document.createElement("span");
       plantLine.className = "text-sm";
       plantLine.style.fontWeight = "500";
-      plantLine.textContent = `Identified plant: ${scan.identified_plant}`;
+      plantLine.textContent = `Plant: ${scan.plant_name || scan.identified_plant}${
+        scan.plant_name && scan.identified_plant ? ` (${scan.identified_plant})` : ""
+      }`;
       hWrap.appendChild(plantLine);
     }
 
@@ -254,14 +299,37 @@ export function initPlantDoctorWorkspace() {
     header.append(hWrap, thumb);
     reportContent.appendChild(header);
 
-    // Calibrated confidence bar
+    // 1. Health Status & Possible Problem overview tiles
+    const statusGrid = document.createElement("div");
+    statusGrid.className = "doctor-status-grid";
+
+    const sTile1 = document.createElement("div");
+    sTile1.className = "doctor-status-tile";
+    sTile1.innerHTML = `<span class="doctor-status-tile__label">1. Plant Health Status</span><strong>${healthStatusLabel}</strong>`;
+
+    const sTile2 = document.createElement("div");
+    sTile2.className = "doctor-status-tile";
+    sTile2.innerHTML = `<span class="doctor-status-tile__label">2. Possible Problem</span>`;
+    const probText = document.createElement("strong");
+    probText.className = "text-sm";
+    probText.textContent = scan.most_likely_problem;
+    sTile2.appendChild(probText);
+
+    const sTile3 = document.createElement("div");
+    sTile3.className = "doctor-status-tile";
+    sTile3.innerHTML = `<span class="doctor-status-tile__label">3. Severity</span><strong>${severityLevel}</strong>`;
+
+    statusGrid.append(sTile1, sTile2, sTile3);
+    reportContent.appendChild(statusGrid);
+
+    // Calibrated confidence bar (only when trained model ran)
     if (scan.calibrated_confidence !== null && scan.calibrated_confidence !== undefined) {
       const pct = Math.round(scan.calibrated_confidence * 1000) / 10;
       const confBox = document.createElement("div");
       confBox.className = "stack stack--sm";
       confBox.innerHTML = `
         <div class="card__header">
-          <span class="caption">Calibrated Confidence Estimate</span>
+          <span class="caption">Calibrated Model Confidence</span>
           <strong class="text-sm mono">${pct}%</strong>
         </div>
         <div class="progress-track">
@@ -271,28 +339,37 @@ export function initPlantDoctorWorkspace() {
       reportContent.appendChild(confBox);
     }
 
-    // Plain-Language Explanation Layer
+    // Plain-Language Overview Callout
     const expCallout = document.createElement("div");
     expCallout.className = `callout ${
-      scan.outcome_status === "uncertain" || scan.outcome_status === "unsuitable_image"
+      scan.outcome_status === "uncertain" ||
+      scan.outcome_status === "unsuitable_image" ||
+      healthStatusLabel === "Needs Attention"
         ? "callout--terracotta"
         : ""
     }`.trim();
     const expText = document.createElement("div");
     expText.className = "stack stack--sm";
     const expLabel = document.createElement("strong");
-    expLabel.textContent = "Plain-Language Explanation";
+    expLabel.textContent =
+      scan.outcome_status === "model_not_trained"
+        ? "Honest Analysis Notice (Trained Disease Classifier Not Loaded)"
+        : "Assessment Overview";
     const expBody = document.createElement("span");
     expBody.textContent = scan.plain_summary;
     expText.append(expLabel, expBody);
     expCallout.appendChild(expText);
     reportContent.appendChild(expCallout);
 
-    // Image Quality Feedback
+    // Photo Clarity & Measured Foliage Signal Breakdown
+    const greenPct = Math.round((scan.quality.healthy_green_ratio || 0) * 1000) / 10;
+    const yellowPct = Math.round((scan.quality.yellow_chlorosis_ratio || 0) * 1000) / 10;
+    const brownPct = Math.round((scan.quality.brown_necrosis_ratio || 0) * 1000) / 10;
+
     const qualSec = document.createElement("div");
     qualSec.className = "report-section stack stack--sm";
-    qualSec.innerHTML = `<strong class="text-sm">Image Quality Assessment (${
-      scan.quality.is_suitable ? "Suitable" : "Needs Retake"
+    qualSec.innerHTML = `<strong class="text-sm">Photo Clarity &amp; Measured Leaf Signals (${
+      scan.quality.is_suitable ? "Clear & Suitable" : "Retake Recommended"
     })</strong>`;
     const qualGrid = document.createElement("div");
     qualGrid.className = "quality-pill-grid";
@@ -302,7 +379,19 @@ export function initPlantDoctorWorkspace() {
       <div class="quality-metric"><span class="caption">Lighting</span><div class="text-sm">${scan.quality.issues?.includes("too_dark") ? "Too Dark" : scan.quality.issues?.includes("overexposed") ? "Too Bright" : "Balanced"}</div></div>
       <div class="quality-metric"><span class="caption">Leaf Visibility</span><div class="text-sm">${Math.round(scan.quality.foliage_ratio * 100)}%</div></div>
     `;
-    qualSec.append(qualGrid, renderList(scan.quality.feedback || []));
+    qualSec.appendChild(qualGrid);
+
+    if (scan.quality.foliage_ratio > 0) {
+      const bars = document.createElement("div");
+      bars.className = "foliage-bars";
+      bars.innerHTML = `
+        <div class="foliage-bar-row"><span>Healthy Green</span><div class="foliage-bar-track"><div class="foliage-bar-fill foliage-bar-fill--green" style="width:${Math.min(100, greenPct)}%"></div></div><span class="mono">${greenPct}%</span></div>
+        <div class="foliage-bar-row"><span>Yellowing</span><div class="foliage-bar-track"><div class="foliage-bar-fill foliage-bar-fill--yellow" style="width:${Math.min(100, yellowPct)}%"></div></div><span class="mono">${yellowPct}%</span></div>
+        <div class="foliage-bar-row"><span>Brown / Dry</span><div class="foliage-bar-track"><div class="foliage-bar-fill foliage-bar-fill--brown" style="width:${Math.min(100, brownPct)}%"></div></div><span class="mono">${brownPct}%</span></div>
+      `;
+      qualSec.appendChild(bars);
+    }
+    qualSec.appendChild(renderList(scan.quality.feedback || []));
     reportContent.appendChild(qualSec);
 
     // Alternative diagnoses
@@ -311,7 +400,7 @@ export function initPlantDoctorWorkspace() {
       altSec.className = "report-section stack stack--sm";
       const altTitle = document.createElement("strong");
       altTitle.className = "text-sm";
-      altTitle.textContent = "Alternative Possible Diagnoses";
+      altTitle.textContent = "Alternative Candidates";
       altSec.append(
         altTitle,
         renderList(
@@ -324,22 +413,98 @@ export function initPlantDoctorWorkspace() {
       reportContent.appendChild(altSec);
     }
 
-    const detailBlocks = [
-      ["Observed Symptoms", scan.symptoms],
-      ["Possible Causes", scan.possible_causes],
-      ["Recommended Solutions", scan.recommended_solutions],
-      ["Preventive Measures", scan.preventive_measures],
-    ];
-    detailBlocks.forEach(([heading, items]) => {
-      if (!items || items.length === 0) return;
-      const sec = document.createElement("div");
-      sec.className = "report-section stack stack--sm";
-      const h = document.createElement("strong");
-      h.className = "text-sm";
-      h.textContent = heading;
-      sec.append(h, renderList(items));
-      reportContent.appendChild(sec);
-    });
+    // 4. What Is Wrong With the Plant?
+    const wrongSec = document.createElement("div");
+    wrongSec.className = "report-section stack stack--sm";
+    const wrongHeading = document.createElement("strong");
+    wrongHeading.className = "text-sm";
+    wrongHeading.textContent = "4. What Is Wrong With the Plant?";
+    wrongSec.appendChild(wrongHeading);
+    if (scan.issue_domain) {
+      const domLine = document.createElement("p");
+      domLine.className = "text-sm";
+      domLine.innerHTML = `<strong>Likely Factor:</strong> `;
+      domLine.append(document.createTextNode(scan.issue_domain));
+      wrongSec.appendChild(domLine);
+    }
+    if (scan.symptoms?.length) {
+      const sub = document.createElement("span");
+      sub.className = "caption";
+      sub.textContent = "Visible Symptoms & Signals";
+      wrongSec.append(sub, renderList(scan.symptoms));
+    }
+    if (scan.possible_causes?.length) {
+      const sub = document.createElement("span");
+      sub.className = "caption";
+      sub.textContent = "Possible Causes";
+      wrongSec.append(sub, renderList(scan.possible_causes));
+    }
+    reportContent.appendChild(wrongSec);
+
+    // 5. Recommended Solution
+    const solSec = document.createElement("div");
+    solSec.className = "report-section stack stack--sm";
+    const solHeading = document.createElement("strong");
+    solHeading.className = "text-sm";
+    solHeading.textContent = "5. Recommended Solution";
+    solSec.appendChild(solHeading);
+    if (scan.recommended_solutions?.length) {
+      const sub = document.createElement("span");
+      sub.className = "caption";
+      sub.textContent = "Step-by-Step Care Instructions";
+      solSec.append(sub, renderList(scan.recommended_solutions));
+    }
+    if (scan.what_to_avoid?.length) {
+      const sub = document.createElement("span");
+      sub.className = "caption";
+      sub.textContent = "What to Avoid";
+      solSec.append(sub, renderList(scan.what_to_avoid));
+    }
+    if (scan.recheck_window) {
+      const recLine = document.createElement("p");
+      recLine.className = "text-sm";
+      recLine.innerHTML = `<strong>When to Check Again:</strong> `;
+      recLine.append(document.createTextNode(scan.recheck_window));
+      solSec.appendChild(recLine);
+    }
+    if (scan.preventive_measures?.length) {
+      const sub = document.createElement("span");
+      sub.className = "caption";
+      sub.textContent = "Prevention";
+      solSec.append(sub, renderList(scan.preventive_measures));
+    }
+    reportContent.appendChild(solSec);
+
+    // 6. Plant Care Recommendations
+    if (scan.care_recommendations) {
+      const careSec = document.createElement("div");
+      careSec.className = "report-section stack stack--sm";
+      const careH = document.createElement("strong");
+      careH.className = "text-sm";
+      careH.textContent = "6. Plant Care Recommendations";
+      const careGrid = document.createElement("div");
+      careGrid.className = "care-guidance-grid";
+      const cards = [
+        ["Watering Guidance", scan.care_recommendations.watering],
+        ["Sunlight Requirements", scan.care_recommendations.sunlight],
+        ["Soil Recommendations", scan.care_recommendations.soil],
+        ["Fertilizer Guidance", scan.care_recommendations.fertilizer],
+        ["Additional Care Notes", scan.care_recommendations.other],
+      ];
+      cards.forEach(([label, txt]) => {
+        if (!txt) return;
+        const item = document.createElement("div");
+        item.className = "care-guidance-item";
+        const h4 = document.createElement("h4");
+        h4.textContent = label;
+        const p = document.createElement("p");
+        p.textContent = txt;
+        item.append(h4, p);
+        careGrid.appendChild(item);
+      });
+      careSec.append(careH, careGrid);
+      reportContent.appendChild(careSec);
+    }
 
     if (scan.when_to_seek_expert) {
       const exSec = document.createElement("div");
@@ -354,6 +519,146 @@ export function initPlantDoctorWorkspace() {
       reportContent.appendChild(exSec);
     }
 
+    // Review & Confirm Suggested Reminders (Section 3 connection)
+    if (scan.suggested_reminders?.length) {
+      const remSec = document.createElement("div");
+      remSec.className = "report-section stack stack--sm";
+      const remTitle = document.createElement("strong");
+      remTitle.className = "text-sm";
+      remTitle.textContent = "Suggested Care Reminders (Review & Confirm Before Adding)";
+      const remSub = document.createElement("p");
+      remSub.className = "caption";
+      remSub.textContent =
+        "Review each recommended check or gentle care activity below. Nothing is added automatically until you confirm.";
+      remSec.append(remTitle, remSub);
+
+      const targetSelect = document.createElement("select");
+      targetSelect.className = "form-select";
+      targetSelect.setAttribute("aria-label", "Choose plant for suggested reminders");
+      if (!loadedPlants.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Add a plant in My Garden first to attach reminders";
+        targetSelect.appendChild(opt);
+      } else {
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select a plant from My Garden...";
+        targetSelect.appendChild(placeholder);
+        loadedPlants.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = String(p.id);
+          opt.textContent = p.name;
+          targetSelect.appendChild(opt);
+        });
+        if (scan.plant_id) {
+          targetSelect.value = String(scan.plant_id);
+        } else if (plantSelect?.value) {
+          targetSelect.value = plantSelect.value;
+        } else if (loadedPlants.length === 1) {
+          targetSelect.value = String(loadedPlants[0].id);
+        }
+      }
+      remSec.appendChild(targetSelect);
+
+      const checkboxes = [];
+      scan.suggested_reminders.forEach((rem, idx) => {
+        const row = document.createElement("label");
+        row.className = "suggested-reminder-card";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = idx === 0;
+        const info = document.createElement("div");
+        info.className = "stack stack--sm";
+        const strong = document.createElement("strong");
+        strong.className = "text-sm";
+        strong.textContent = `${rem.title} (in ${rem.due_in_days} day${rem.due_in_days === 1 ? "" : "s"})`;
+        const desc = document.createElement("span");
+        desc.className = "caption";
+        desc.textContent = `${rem.reason}${rem.notes ? ` · ${rem.notes}` : ""}`;
+        info.append(strong, desc);
+        row.append(cb, info);
+        remSec.appendChild(row);
+        checkboxes.push({ cb, rem });
+      });
+
+      const addRemBtn = document.createElement("button");
+      addRemBtn.type = "button";
+      addRemBtn.className = "btn btn--primary btn--sm";
+      addRemBtn.textContent = "Confirm & Add Selected Reminders";
+      addRemBtn.disabled = !loadedPlants.length;
+      addRemBtn.addEventListener("click", async () => {
+        const pid = Number(targetSelect.value);
+        if (!pid) {
+          showToast("Choose a plant from My Garden first.", { variant: "terracotta" });
+          return;
+        }
+        const selected = checkboxes.filter((c) => c.cb.checked).map((c) => c.rem);
+        if (!selected.length) {
+          showToast("Select at least one reminder to add.", { variant: "terracotta" });
+          return;
+        }
+        setButtonLoading(addRemBtn, true, "Scheduling...");
+        try {
+          for (const rem of selected) {
+            const due = new Date();
+            due.setDate(due.getDate() + Math.max(0, Number(rem.due_in_days || 1)));
+            due.setHours(9, 0, 0, 0);
+            await addPlantCareTask(pid, {
+              task_type: rem.task_type || "inspection",
+              title: rem.title,
+              due_at: due.toISOString(),
+              recurrence_unit: rem.recurrence_unit || "none",
+              recurrence_interval: Number(rem.recurrence_interval || 1),
+              recurrence_days:
+                rem.recurrence_unit === "custom_days" ? Number(rem.recurrence_interval || 3) : null,
+              notes: rem.notes || rem.reason,
+            });
+          }
+          showToast(`Added ${selected.length} reminder${selected.length > 1 ? "s" : ""} to Care Calendar.`);
+        } catch (err) {
+          showToast(err?.message || "Could not schedule reminders.", { variant: "terracotta" });
+        } finally {
+          setButtonLoading(addRemBtn, false);
+        }
+      });
+      remSec.appendChild(addRemBtn);
+      reportContent.appendChild(remSec);
+    }
+
+    // Personal Observation Notes (Save Diagnosis Notes)
+    const obsSec = document.createElement("div");
+    obsSec.className = "report-section stack stack--sm";
+    const obsLabel = document.createElement("label");
+    obsLabel.className = "text-sm";
+    obsLabel.style.fontWeight = "600";
+    obsLabel.textContent = "Personal Observation Notes";
+    obsLabel.setAttribute("for", "pd-obs-notes");
+    const obsInput = document.createElement("textarea");
+    obsInput.id = "pd-obs-notes";
+    obsInput.className = "form-textarea";
+    obsInput.rows = 2;
+    obsInput.placeholder = "Record leaf texture, soil moisture feel, or recent care changes...";
+    obsInput.value = scan.observation_notes || "";
+    const obsBtn = document.createElement("button");
+    obsBtn.type = "button";
+    obsBtn.className = "btn btn--secondary btn--sm";
+    obsBtn.textContent = "Save Diagnosis Notes";
+    obsBtn.addEventListener("click", async () => {
+      setButtonLoading(obsBtn, true, "Saving...");
+      try {
+        const updated = await updateDiagnosisObservation(scan.id, obsInput.value.trim());
+        scan.observation_notes = updated.observation_notes;
+        showToast("Observation notes saved to Diagnosis History.");
+      } catch (err) {
+        showToast(err?.message || "Failed to save notes.", { variant: "terracotta" });
+      } finally {
+        setButtonLoading(obsBtn, false);
+      }
+    });
+    obsSec.append(obsLabel, obsInput, obsBtn);
+    reportContent.appendChild(obsSec);
+
     const actions = document.createElement("div");
     actions.className = "cluster";
     const histLink = document.createElement("a");
@@ -366,7 +671,11 @@ export function initPlantDoctorWorkspace() {
     if (scan.plant_id) rQs.set("plant_id", String(scan.plant_id));
     rescueLink.href = `./rescue.html?${rQs.toString()}`;
     rescueLink.textContent = "Launch Plant Rescue Mode";
-    actions.append(histLink, rescueLink);
+    const calLink = document.createElement("a");
+    calLink.className = "btn btn--ghost btn--sm";
+    calLink.href = "./care-calendar.html";
+    calLink.textContent = "Open Reminder Dashboard";
+    actions.append(histLink, rescueLink, calLink);
     reportContent.appendChild(actions);
   };
 
@@ -474,6 +783,7 @@ export function initPlantDoctorWorkspace() {
       isAuthenticated = true;
       if (authCallout) authCallout.hidden = true;
       const plants = await listPlants({ sort: "name_asc" });
+      loadedPlants = plants;
       if (plantSelect) {
         plants.forEach((p) => {
           const opt = document.createElement("option");
@@ -481,6 +791,8 @@ export function initPlantDoctorWorkspace() {
           opt.textContent = p.name;
           plantSelect.appendChild(opt);
         });
+        const paramPlant = new URLSearchParams(window.location.search).get("plant_id");
+        if (paramPlant) plantSelect.value = paramPlant;
       }
       await loadHistory();
     } catch {

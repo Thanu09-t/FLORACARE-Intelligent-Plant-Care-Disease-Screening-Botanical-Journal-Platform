@@ -3,7 +3,8 @@
 from datetime import timedelta
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -24,7 +25,7 @@ from app.services.email_service import send_password_reset_email
 
 async def register_user(db: AsyncSession, payload: RegisterRequest) -> User:
     """Register a new user with Argon2id hashing and duplicate-email protection."""
-    existing = await db.scalar(select(User).where(User.email == payload.email))
+    existing = await db.scalar(select(User).where(func.lower(User.email) == payload.email))
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -43,25 +44,32 @@ async def register_user(db: AsyncSession, payload: RegisterRequest) -> User:
     user.profile = UserProfile()
 
     db.add(user)
-    await db.commit()
-    await db.refresh(user)
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email address already exists.",
+        ) from exc
+    await db.refresh(user, attribute_names=["profile"])
     return user
 
 
 async def authenticate_user(db: AsyncSession, payload: LoginRequest) -> User:
     """Validate email and password, upgrading hashes if parameters evolve."""
-    user = await db.scalar(select(User).where(User.email == payload.email))
+    user = await db.scalar(select(User).where(func.lower(User.email) == payload.email))
     if user is None:
         verify_dummy_password()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password.",
+            detail="Invalid email or password",
         )
 
     if not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password.",
+            detail="Invalid email or password",
         )
 
     if not user.is_active:
@@ -106,6 +114,7 @@ async def create_user_session(
     db.add(session)
     await db.commit()
     await db.refresh(session)
+    await db.refresh(user, attribute_names=["profile"])
     return raw_token, session
 
 
@@ -141,7 +150,7 @@ async def revoke_session(db: AsyncSession, session: UserSession) -> None:
 
 async def initiate_password_reset(db: AsyncSession, email: str) -> None:
     """Create a one-time reset token if email exists without exposing account presence."""
-    user = await db.scalar(select(User).where(User.email == email))
+    user = await db.scalar(select(User).where(func.lower(User.email) == email))
     if user is None or not user.is_active:
         return
 

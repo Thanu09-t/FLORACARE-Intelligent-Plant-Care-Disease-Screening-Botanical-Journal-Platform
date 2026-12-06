@@ -90,7 +90,7 @@
         <div class="bucket-strip" aria-label="Reminder buckets">
           <button type="button" class="bucket-card bucket-card--overdue" data-bucket-filter="overdue">
             <div class="stack stack--sm">
-              <span class="caption">Overdue Tasks</span>
+              <span class="caption">Overdue Reminders</span>
               <strong class="text-sm">Needs prompt attention</strong>
             </div>
             <span class="bucket-card__count" id="bucket-count-overdue">0</span>
@@ -98,7 +98,7 @@
 
           <button type="button" class="bucket-card" data-bucket-filter="today">
             <div class="stack stack--sm">
-              <span class="caption">Today's Tasks</span>
+              <span class="caption">Today's Reminders</span>
               <strong class="text-sm">Scheduled today</strong>
             </div>
             <span class="bucket-card__count" id="bucket-count-today">0</span>
@@ -106,7 +106,7 @@
 
           <button type="button" class="bucket-card" data-bucket-filter="upcoming">
             <div class="stack stack--sm">
-              <span class="caption">Upcoming Tasks</span>
+              <span class="caption">Upcoming Reminders</span>
               <strong class="text-sm">Future calendar</strong>
             </div>
             <span class="bucket-card__count" id="bucket-count-upcoming">0</span>
@@ -114,7 +114,7 @@
 
           <button type="button" class="bucket-card" data-bucket-filter="completed">
             <div class="stack stack--sm">
-              <span class="caption">Completed Tasks</span>
+              <span class="caption">Completed Reminders</span>
               <strong class="text-sm">Logged care history</strong>
             </div>
             <span class="bucket-card__count" id="bucket-count-completed">0</span>
@@ -143,6 +143,24 @@
 
         <!-- Calendar View Stage -->
         <div id="cal-view-stage" aria-live="polite"></div>
+
+        <!-- Plant Watering Overview & Soil-Check Estimates -->
+        <article id="watering-overview-card" class="card">
+          <div class="card__body stack">
+            <div class="card__header">
+              <div class="stack stack--sm">
+                <span class="eyebrow">Watering Intelligence</span>
+                <h2 class="card-title">Plant Watering Schedules &amp; Soil-Check Estimates</h2>
+                <p class="caption">
+                  Suggested dates factor plant type, placement, sunlight, and watering history.
+                  Because live soil moisture is unknown, please check the top 3–5 cm of soil before watering.
+                </p>
+              </div>
+              <a class="btn btn--ghost btn--sm" href="./my-garden.html">Manage Plants</a>
+            </div>
+            <div id="cal-watering-overview-grid" class="grid grid--3"></div>
+          </div>
+        </article>
 
         <!-- Smart Suggestions & Condition Adaptation -->
         <div class="grid grid--2">
@@ -259,7 +277,7 @@
                 <label class="preference-item" for="cal-pref-browser">
                   <div>
                     <strong class="text-sm">Browser Notifications</strong>
-                    <div class="caption">Native desktop/mobile browser popup when due</div>
+                    <div class="caption">Native alert when reminders come due while FLORACARE is open</div>
                   </div>
                   <input id="cal-pref-browser" type="checkbox" />
                 </label>
@@ -267,7 +285,7 @@
                 <label class="preference-item" for="cal-pref-push">
                   <div>
                     <strong class="text-sm">Optional Web Push</strong>
-                    <div class="caption">Service worker push subscription channel</div>
+                    <div class="caption">Background push when website is closed (requires server push keys)</div>
                   </div>
                   <input id="cal-pref-push" type="checkbox" />
                 </label>

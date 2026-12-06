@@ -75,7 +75,7 @@
                 <span class="btn__spinner" aria-hidden="true"></span>
                 <span class="btn__label">Update Cover Photo</span>
               </button>
-              <a class="btn btn--terracotta btn--sm" href="./plant-doctor.html">Diagnose Leaf</a>
+              <a class="btn btn--terracotta btn--sm" id="profile-doctor-link" href="./plant-doctor.html">Diagnose Leaf</a>
             </div>
           </div>
 
@@ -190,7 +190,8 @@
 
           <article class="card">
             <div class="card__body">
-              <h2 class="card-title">Previous Activities</h2>
+              <h2 class="card-title">Watering &amp; Activity History</h2>
+              <div id="plant-watering-summary" class="callout" style="padding: var(--space-3); margin-bottom: var(--space-3);"></div>
               <div id="plant-previous-list" class="activity-list"></div>
             </div>
           </article>
@@ -202,7 +203,7 @@
             <div class="card__body">
               <div class="card__header">
                 <h2 class="card-title">Diagnosis &amp; Health History</h2>
-                <a class="text-link text-sm" href="./plant-doctor.html">AI Plant Doctor</a>
+                <a class="text-link text-sm" id="profile-doctor-inline-link" href="./plant-doctor.html">AI Plant Doctor</a>
               </div>
               <div id="plant-diagnosis-list" class="activity-list"></div>
 

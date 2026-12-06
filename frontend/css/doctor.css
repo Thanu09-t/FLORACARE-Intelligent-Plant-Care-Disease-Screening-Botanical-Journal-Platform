@@ -171,3 +171,107 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* AI Plant Doctor structured diagnosis sections & reminder integration */
+.doctor-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--space-3);
+}
+
+.doctor-status-tile {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.doctor-status-tile__label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(40, 51, 45, 0.72);
+  margin-bottom: 0.3rem;
+}
+
+.foliage-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.foliage-bar-row {
+  display: grid;
+  grid-template-columns: 118px 1fr 48px;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.foliage-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(24, 61, 50, 0.08);
+  overflow: hidden;
+}
+
+.foliage-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.foliage-bar-fill--green {
+  background: #183D32;
+}
+
+.foliage-bar-fill--yellow {
+  background: #D29B38;
+}
+
+.foliage-bar-fill--brown {
+  background: #C47F62;
+}
+
+.care-guidance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+}
+
+.care-guidance-item {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.care-guidance-item h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.86rem;
+  color: #183D32;
+}
+
+.care-guidance-item p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #28332D;
+}
+
+.suggested-reminder-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.suggested-reminder-card input[type="checkbox"] {
+  margin-top: 0.25rem;
+  accent-color: #183D32;
+}

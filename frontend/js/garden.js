@@ -4,8 +4,10 @@
  */
 
 import {
+  applyPlantSuggestedSchedules,
   createPlant,
   deletePlant,
+  estimatePlantSchedule,
   listPlants,
   updatePlant,
   uploadPlantImage,
@@ -15,8 +17,10 @@ import {
   CATEGORY_LABELS,
   createHealthBadge,
   formatDueLabel,
+  formatShortDate,
   resolvePlantPhotoSrc,
   SUNLIGHT_LABELS,
+  TASK_TYPE_LABELS,
 } from "./plant-formatters.js";
 import { setButtonLoading, showToast } from "./ui.js";
 
@@ -62,45 +66,60 @@ export function initMyGardenPage() {
   const moistureInput = document.querySelector("#plant-soil-moisture");
   const healthSelect = document.querySelector("#plant-health-status");
   const notesInput = document.querySelector("#plant-notes");
+  const schedulePreviewEl = document.querySelector("#plant-schedule-preview");
+  const autoRemindersCheckbox = document.querySelector("#plant-auto-reminders");
+  const autoRemindersWrap = document.querySelector("#plant-auto-reminders-wrap");
 
   let activePreviewUrl = null;
   let pendingDeleteId = null;
   let plantsCache = [];
+  let freqManuallyEdited = false;
 
-  const revokePreview = () => {
-    if (activePreviewUrl) {
-      URL.revokeObjectURL(activePreviewUrl);
-      activePreviewUrl = null;
+  const refreshScheduleEstimate = async () => {
+    if (!schedulePreviewEl) return;
+    try {
+      const est = await estimatePlantSchedule({
+        species: speciesInput?.value.trim() || "",
+        category: categoryInput?.value || "foliage",
+        environment: environmentInput?.value || "indoor",
+        sunlight: sunlightInput?.value || "bright_indirect",
+        soil_type: soilInput?.value.trim() || "",
+        pot_size: potSizeSelect?.value || "medium",
+      });
+      schedulePreviewEl.textContent = `Suggested cadence: every ~${est.recommended_frequency_days} days (${est.confidence_basis}). Always test top 3–5 cm of soil before watering.`;
+      if (!editingIdInput?.value && !freqManuallyEdited) {
+        if (freqInput) freqInput.placeholder = `Suggested: ${est.recommended_frequency_days} days`;
+        if (wateringPrefInput && !wateringPrefInput.value.trim()) {
+          wateringPrefInput.placeholder = est.watering_preference;
+        }
+      }
+    } catch {
+      // Optional preview hint
     }
-  };
-
-  const openModal = (modalEl) => {
-    if (!modalEl) return;
-    modalEl.hidden = false;
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeModal = (modalEl) => {
-    if (!modalEl) return;
-    modalEl.hidden = true;
-    document.body.style.overflow = "";
   };
 
   const resetFormToCreate = () => {
     plantForm?.reset();
     revokePreview();
+    freqManuallyEdited = false;
     if (editingIdInput) editingIdInput.value = "";
     if (modalTitle) modalTitle.textContent = "Add a New Plant";
     if (photoPreview) photoPreview.src = "../assets/images/botanical-plate-specimen.svg";
-    if (freqInput) freqInput.value = "7";
+    if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+    if (freqInput) freqInput.value = "";
+    if (wateringPrefInput) wateringPrefInput.value = "";
     if (potSizeSelect) potSizeSelect.value = "medium";
     if (moistureInput) moistureInput.value = "";
     if (healthSelect) healthSelect.value = "healthy";
+    if (autoRemindersWrap) autoRemindersWrap.hidden = false;
+    if (autoRemindersCheckbox) autoRemindersCheckbox.checked = true;
     [nameGroup, freqGroup].forEach((g) => setFieldState(g, { state: "neutral", message: "" }));
+    refreshScheduleEstimate();
   };
 
   const openEditPlant = (plant) => {
     resetFormToCreate();
+    freqManuallyEdited = true;
     if (editingIdInput) editingIdInput.value = String(plant.id);
     if (modalTitle) modalTitle.textContent = `Edit ${plant.name}`;
     if (nameInput) nameInput.value = plant.name;
@@ -117,7 +136,9 @@ export function initMyGardenPage() {
     if (moistureInput) moistureInput.value = plant.soil_moisture_note || "";
     if (healthSelect) healthSelect.value = plant.health_status;
     if (notesInput) notesInput.value = plant.notes || "";
+    if (autoRemindersWrap) autoRemindersWrap.hidden = true;
     if (photoPreview) photoPreview.src = resolvePlantPhotoSrc(plant.primary_image_url);
+    refreshScheduleEstimate();
     openModal(formModal);
   };
 
@@ -208,10 +229,34 @@ export function initMyGardenPage() {
         SUNLIGHT_LABELS[plant.sunlight] || plant.sunlight
       }`;
       const waterLine = document.createElement("span");
-      waterLine.textContent = plant.next_due_task
-        ? `Next watering: ${formatDueLabel(plant.next_due_task.due_at)}`
-        : `Watering cadence: every ${plant.watering_frequency_days} days`;
-      meta.append(locLine, waterLine);
+      if (plant.next_watering_task) {
+        waterLine.textContent = `Next watering: ${formatDueLabel(plant.next_watering_task.due_at)}${
+          plant.last_watered_at ? ` · Last watered ${formatShortDate(plant.last_watered_at)}` : ""
+        }`;
+      } else if (plant.suggested_next_watering_at) {
+        waterLine.textContent = `Next watering (est.): ${formatDueLabel(plant.suggested_next_watering_at)} · every ${plant.watering_frequency_days}d`;
+      } else {
+        waterLine.textContent = `Watering cadence: every ${plant.watering_frequency_days} days`;
+      }
+
+      const upcomingLine = document.createElement("span");
+      if (plant.upcoming_activities?.length) {
+        const summaryItems = plant.upcoming_activities
+          .slice(0, 2)
+          .map((t) => `${TASK_TYPE_LABELS[t.task_type] || t.task_type} (${formatShortDate(t.effective_due_at)})`);
+        upcomingLine.textContent = `Upcoming care: ${summaryItems.join(" · ")}${
+          plant.upcoming_tasks_count > 2 ? ` +${plant.upcoming_tasks_count - 2} more` : ""
+        }`;
+      } else {
+        upcomingLine.textContent = "Upcoming care: No tasks scheduled";
+      }
+
+      const diagLine = document.createElement("span");
+      diagLine.textContent = plant.latest_diagnosis
+        ? `Latest check: ${plant.latest_diagnosis}`
+        : "Latest check: No scan or health report yet";
+
+      meta.append(locLine, waterLine, upcomingLine, diagLine);
 
       body.append(tags, titleLink, species, meta);
 
@@ -221,7 +266,7 @@ export function initMyGardenPage() {
       const viewLink = document.createElement("a");
       viewLink.className = "btn btn--primary btn--sm";
       viewLink.href = `./plant-profile.html?id=${plant.id}`;
-      viewLink.textContent = "Open Profile";
+      viewLink.textContent = "View Plant Details";
 
       const actions = document.createElement("div");
       actions.className = "cluster";
@@ -305,6 +350,20 @@ export function initMyGardenPage() {
     if (photoPreview) photoPreview.src = activePreviewUrl;
   });
 
+  freqInput?.addEventListener("input", () => {
+    freqManuallyEdited = Boolean(freqInput.value.trim());
+  });
+  let estTimer = null;
+  [speciesInput, soilInput].forEach((inp) =>
+    inp?.addEventListener("input", () => {
+      window.clearTimeout(estTimer);
+      estTimer = window.setTimeout(refreshScheduleEstimate, 260);
+    })
+  );
+  [categoryInput, environmentInput, sunlightInput, potSizeSelect].forEach((sel) =>
+    sel?.addEventListener("change", refreshScheduleEstimate)
+  );
+
   plantForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -314,7 +373,12 @@ export function initMyGardenPage() {
       message: nameErr || "",
     });
 
-    const freqErr = validateNumberRange(freqInput?.value || "", 1, 90);
+    const rawFreqVal = (freqInput?.value || "").trim();
+    const editingId = editingIdInput?.value ? Number(editingIdInput.value) : null;
+    const freqErr =
+      rawFreqVal || editingId
+        ? validateNumberRange(rawFreqVal, 1, 90)
+        : "";
     setFieldState(freqGroup, {
       state: freqErr ? "error" : "neutral",
       message: freqErr || "",
@@ -331,22 +395,29 @@ export function initMyGardenPage() {
       location_detail: locationInput?.value.trim() || null,
       sunlight: sunlightInput?.value || "bright_indirect",
       soil_type: soilInput?.value.trim() || null,
-      watering_preference:
-        wateringPrefInput?.value.trim() || "Moderate — water when top 3–5 cm feel dry",
-      watering_frequency_days: Number(freqInput.value),
+      watering_preference: wateringPrefInput?.value.trim() || null,
+      watering_frequency_days: rawFreqVal ? Number(rawFreqVal) : null,
       pot_size: potSizeSelect?.value || "medium",
       soil_moisture_note: moistureInput?.value.trim() || null,
       health_status: healthSelect?.value || "healthy",
       notes: notesInput?.value.trim() || null,
     };
+    if (editingId && !payload.watering_preference) {
+      payload.watering_preference = "Moderate — water when top 3–5 cm feel dry";
+    }
 
-    const editingId = editingIdInput?.value ? Number(editingIdInput.value) : null;
     setButtonLoading(saveBtn, true, editingId ? "Updating..." : "Saving plant...");
 
     try {
       const savedPlant = editingId
         ? await updatePlant(editingId, payload)
         : await createPlant(payload);
+
+      if (!editingId && autoRemindersCheckbox?.checked) {
+        await applyPlantSuggestedSchedules(savedPlant.id, {
+          task_types: ["fertilizing", "pruning", "leaf_cleaning", "pest_inspection"],
+        }).catch(() => {});
+      }
 
       const selectedFile = photoInput?.files?.[0];
       if (selectedFile) {

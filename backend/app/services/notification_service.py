@@ -149,6 +149,22 @@ async def run_reminder_notification_sweep(
         has_push = user.id in push_user_ids
 
         # 1. Due reminder notification (deduplicated per exact scheduled trigger timestamp)
+        activity_names = {
+            "watering": "watering",
+            "fertilizing": "fertilizing",
+            "pruning": "pruning",
+            "repotting": "repotting",
+            "leaf_cleaning": "leaf cleaning",
+            "pest_inspection": "pest inspection",
+            "inspection": "plant inspection",
+            "soil_inspection": "soil inspection",
+            "sunlight_check": "sunlight check",
+            "seasonal_maintenance": "seasonal maintenance",
+        }
+        activity_label = activity_names.get(
+            (task.task_type or "").lower(),
+            (task.task_type or "plant care").replace("_", " "),
+        )
         due_key = f"due:{task.id}:{eff_due.strftime('%Y%m%d%H%M')}"
         due_notif = await _create_deduplicated_notification(
             db,
@@ -159,7 +175,7 @@ async def run_reminder_notification_sweep(
             dedupe_key=due_key,
             kind="due_today",
             title=f"Care Reminder: {plant.name}",
-            message=f"{task.title} was scheduled for {eff_local.strftime('%b %d at %H:%M %Z')}.",
+            message=f"It's time to check your {plant.name}. Your {activity_label} reminder is due today! ({eff_local.strftime('%b %d at %H:%M %Z')})",
             has_push_sub=has_push,
         )
         if due_notif is not None:

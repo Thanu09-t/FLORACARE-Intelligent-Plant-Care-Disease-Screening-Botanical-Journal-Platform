@@ -40,22 +40,38 @@ function getSafeNextPath(fallback = pageUrl("dashboard.html")) {
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
   if (next && next.startsWith("/") && !next.startsWith("//")) {
-    return next;
+    const lower = next.toLowerCase();
+    const isAuthLoop =
+      lower.includes("/login.html") ||
+      lower.includes("/register.html") ||
+      lower.includes("/forgot-password.html") ||
+      lower.includes("/reset-password.html");
+    if (!isAuthLoop) {
+      if (window.location.pathname.startsWith("/frontend/") && next.startsWith("/pages/")) {
+        return `/frontend${next}`;
+      }
+      return next;
+    }
   }
   return fallback;
 }
 
-function setFormAlert(alertEl, { type, message }) {
+function setFormAlert(alertEl, { type = "", message = "" } = {}) {
   if (!alertEl) return;
-  if (!message) {
+  const resolvedMessage =
+    message || (type === "error" ? "Something went wrong. Please try again." : "");
+  if (!resolvedMessage) {
     alertEl.hidden = true;
     alertEl.textContent = "";
     alertEl.className = "form-alert";
     return;
   }
   alertEl.hidden = false;
-  alertEl.textContent = message;
+  alertEl.textContent = resolvedMessage;
   alertEl.className = `form-alert ${type === "success" ? "form-alert--success" : "form-alert--error"}`;
+  if (type === "error") {
+    alertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function validateEmailAddress(value) {
@@ -283,8 +299,12 @@ function renderSignedInNav(container, user, { compact = false } = {}) {
       showToast("Signed out safely.");
       window.location.href = pageUrl("login.html");
     } catch (err) {
+      if (err?.status === 401) {
+        window.location.href = pageUrl("login.html");
+        return;
+      }
       setButtonLoading(logoutBtn, false);
-      showToast(err.message, { variant: "terracotta" });
+      showToast(err?.message || "Unable to sign out right now.", { variant: "terracotta" });
     }
   });
 
@@ -348,6 +368,10 @@ export function initRegisterPage() {
   const termsCheckbox = form.querySelector("#reg-terms");
   const submitBtn = form.querySelector("#register-submit-btn");
   const alertEl = form.querySelector("#register-alert");
+
+  window.addEventListener("pageshow", () => {
+    setButtonLoading(submitBtn, false);
+  });
 
   if (!window.location.protocol.startsWith("http")) {
     setFormAlert(alertEl, {
@@ -432,6 +456,7 @@ export function initRegisterPage() {
       return;
     }
 
+    let navigating = false;
     setButtonLoading(submitBtn, true, "Creating account...");
     try {
       await registerAccount({
@@ -442,15 +467,44 @@ export function initRegisterPage() {
         terms_accepted: termsCheckbox.checked,
       });
 
-      setFormAlert(alertEl, {
-        type: "success",
-        message: "Account created. Opening your FLORACARE dashboard...",
-      });
-      showToast("Welcome to FLORACARE.");
-      window.location.href = pageUrl("dashboard.html");
+      // Verify the authenticated cookie session persisted cleanly before opening Dashboard
+      let sessionVerified = false;
+      try {
+        await fetchCurrentUser();
+        sessionVerified = true;
+      } catch {
+        sessionVerified = false;
+      }
+
+      if (sessionVerified) {
+        setFormAlert(alertEl, {
+          type: "success",
+          message: "Account created successfully. Opening your FLORACARE dashboard...",
+        });
+        showToast("Welcome to FLORACARE.");
+        navigating = true;
+        window.location.assign(pageUrl("dashboard.html"));
+        window.setTimeout(() => {
+          navigating = false;
+          setButtonLoading(submitBtn, false);
+        }, 5000);
+      } else {
+        setFormAlert(alertEl, {
+          type: "success",
+          message: "Account created successfully. Please sign in.",
+        });
+        showToast("Account created successfully. Please sign in.");
+        navigating = true;
+        window.location.assign(pageUrl("login.html?registered=1"));
+      }
     } catch (error) {
-      setButtonLoading(submitBtn, false);
-      setFormAlert(alertEl, { type: "error", message: error.message });
+      const msg = error?.message || "Unable to create account right now. Please try again.";
+      setFormAlert(alertEl, { type: "error", message: msg });
+      showToast(msg, { variant: "terracotta" });
+    } finally {
+      if (!navigating) {
+        setButtonLoading(submitBtn, false);
+      }
     }
   });
 }
@@ -470,6 +524,13 @@ export function initLoginPage() {
   const submitBtn = form.querySelector("#login-submit-btn");
   const alertEl = form.querySelector("#login-alert");
 
+  window.addEventListener("pageshow", () => {
+    setButtonLoading(submitBtn, false);
+  });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const showRegisteredBanner = urlParams.get("registered") === "1";
+
   if (!window.location.protocol.startsWith("http")) {
     setFormAlert(alertEl, {
       type: "error",
@@ -477,13 +538,18 @@ export function initLoginPage() {
         "Please open FLORACARE from the running web address (for example http://127.0.0.1:8000) to sign in.",
     });
   } else {
+    if (showRegisteredBanner) {
+      setFormAlert(alertEl, {
+        type: "success",
+        message: "Account created successfully. Please sign in.",
+      });
+    }
     ensureCsrfToken().catch(() => {});
     fetchCurrentUser()
       .then((user) => {
         if (!user) return;
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("next")) {
-          window.location.href = getSafeNextPath();
+        if (urlParams.get("next")) {
+          window.location.assign(getSafeNextPath());
           return;
         }
         setFormAlert(alertEl, {
@@ -513,11 +579,15 @@ export function initLoginPage() {
     if (emailErr || pwErr) {
       setFormAlert(alertEl, {
         type: "error",
-        message: emailErr || pwErr,
+        message:
+          emailErr && pwErr
+            ? "Please enter your email address and password."
+            : emailErr || pwErr,
       });
       return;
     }
 
+    let navigating = false;
     setButtonLoading(submitBtn, true, "Signing in...");
     try {
       await loginAccount({
@@ -526,14 +596,36 @@ export function initLoginPage() {
         remember_me: Boolean(rememberInput?.checked),
       });
 
+      // Verify the server session cookie persisted before leaving Sign In (prevents silent bounce loops)
+      try {
+        await fetchCurrentUser();
+      } catch (sessionErr) {
+        if (sessionErr?.status === 401) {
+          throw new Error(
+            "Sign-in credentials matched, but your session could not be restored. Ensure browser cookies are allowed and the database is configured for persistent storage."
+          );
+        }
+        throw sessionErr;
+      }
+
       setFormAlert(alertEl, {
         type: "success",
-        message: "Signed in successfully. Opening your garden...",
+        message: "Signed in successfully. Opening your dashboard...",
       });
-      window.location.href = getSafeNextPath();
+      navigating = true;
+      window.location.assign(getSafeNextPath());
+      window.setTimeout(() => {
+        navigating = false;
+        setButtonLoading(submitBtn, false);
+      }, 5000);
     } catch (error) {
-      setButtonLoading(submitBtn, false);
-      setFormAlert(alertEl, { type: "error", message: error.message });
+      const msg = error?.message || "Unable to sign in right now. Please try again.";
+      setFormAlert(alertEl, { type: "error", message: msg });
+      showToast(msg, { variant: "terracotta" });
+    } finally {
+      if (!navigating) {
+        setButtonLoading(submitBtn, false);
+      }
     }
   });
 }

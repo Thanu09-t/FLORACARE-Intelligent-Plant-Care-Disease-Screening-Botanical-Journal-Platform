@@ -36,7 +36,7 @@ import {
   formatShortDate,
   TASK_TYPE_LABELS,
 } from "./plant-formatters.js";
-import { setButtonLoading, showToast } from "./ui.js";
+import { confirmAction, setButtonLoading, showToast } from "./ui.js";
 
 function toLocalDateKey(dateObj) {
   const y = dateObj.getFullYear();
@@ -62,6 +62,7 @@ export function initCareCalendarPage() {
   const countTodayEl = document.querySelector("#bucket-count-today");
   const countUpcomingEl = document.querySelector("#bucket-count-upcoming");
   const countCompletedEl = document.querySelector("#bucket-count-completed");
+  const wateringOverviewGrid = document.querySelector("#cal-watering-overview-grid");
 
   // Create/Edit Modal
   const openCreateBtn = document.querySelector("#open-create-reminder-btn");
@@ -260,6 +261,12 @@ export function initCareCalendarPage() {
         )}`;
 
     main.append(topLine, sub);
+    if (task.notes) {
+      const instrLine = document.createElement("span");
+      instrLine.className = "text-sm";
+      instrLine.textContent = task.notes;
+      main.appendChild(instrLine);
+    }
     if (task.condition_note) {
       const noteLine = document.createElement("span");
       noteLine.className = "caption";
@@ -275,18 +282,33 @@ export function initCareCalendarPage() {
       const doneBtn = document.createElement("button");
       doneBtn.type = "button";
       doneBtn.className = "btn btn--sage btn--sm";
-      doneBtn.textContent = "Complete";
+      doneBtn.textContent = "Mark as Completed";
       doneBtn.addEventListener("click", async () => {
         await completeCareTask(task.id);
-        showToast("Activity completed and next schedule calculated.");
+        showToast(
+          task.task_type === "watering"
+            ? "Watering logged, last-watered updated, and next date scheduled."
+            : "Reminder completed and next occurrence scheduled."
+        );
         await refreshTasks();
       });
 
       const snoozeBtn = document.createElement("button");
       snoozeBtn.type = "button";
       snoozeBtn.className = "btn btn--secondary btn--sm";
-      snoozeBtn.textContent = "Snooze / Reschedule";
-      snoozeBtn.addEventListener("click", () => openSnoozeModal(task));
+      snoozeBtn.textContent = "Snooze";
+      snoozeBtn.title = "Snooze reminder by 1 day";
+      snoozeBtn.addEventListener("click", async () => {
+        await snoozeCareTask(task.id, { days: 1 });
+        showToast(`Snoozed "${task.title}" for 1 day.`);
+        await refreshTasks();
+      });
+
+      const reschedBtn = document.createElement("button");
+      reschedBtn.type = "button";
+      reschedBtn.className = "btn btn--secondary btn--sm";
+      reschedBtn.textContent = "Reschedule";
+      reschedBtn.addEventListener("click", () => openSnoozeModal(task));
 
       const editBtn = document.createElement("button");
       editBtn.type = "button";
@@ -294,19 +316,25 @@ export function initCareCalendarPage() {
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => openEditTask(task));
 
-      actions.append(doneBtn, snoozeBtn, editBtn);
+      actions.append(doneBtn, snoozeBtn, reschedBtn, editBtn);
     } else {
       const badge = document.createElement("span");
       badge.className = "badge badge--sage";
-      badge.textContent = "Done";
+      badge.textContent = "Completed";
       actions.appendChild(badge);
     }
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "btn btn--ghost btn--sm";
-    delBtn.textContent = "Delete";
+    delBtn.textContent = "Delete Reminder";
     delBtn.addEventListener("click", async () => {
+      const ok = await confirmAction({
+        title: "Delete Reminder?",
+        message: `Remove "${task.title}" for ${task.plant_name}?`,
+        confirmLabel: "Delete Reminder",
+      });
+      if (!ok) return;
       await deleteCareTask(task.id);
       showToast("Reminder deleted.");
       await refreshTasks();
@@ -536,9 +564,81 @@ export function initCareCalendarPage() {
     viewStage.append(weekdays, grid);
   };
 
+  const renderWateringOverview = () => {
+    if (!wateringOverviewGrid) return;
+    wateringOverviewGrid.replaceChildren();
+    if (!plantsList.length) {
+      const p = document.createElement("p");
+      p.className = "text-sm";
+      p.style.gridColumn = "1 / -1";
+      p.textContent = "Add a plant in My Garden to see personalized watering estimates here.";
+      wateringOverviewGrid.appendChild(p);
+      return;
+    }
+
+    plantsList.forEach((plant) => {
+      const card = document.createElement("div");
+      card.className = "info-kv stack stack--sm";
+
+      const titleLink = document.createElement("a");
+      titleLink.href = `./plant-profile.html?id=${plant.id}`;
+      titleLink.className = "activity-item__title";
+      titleLink.textContent = plant.name;
+
+      const lastWateredLine = document.createElement("span");
+      lastWateredLine.className = "caption";
+      lastWateredLine.textContent = `Last watered: ${
+        plant.last_watered_at ? formatShortDate(plant.last_watered_at) : "Not logged yet"
+      }`;
+
+      const nextWaterLine = document.createElement("span");
+      nextWaterLine.className = "text-sm";
+      const nextDue = plant.next_watering_task
+        ? formatDueLabel(plant.next_watering_task.effective_due_at || plant.next_watering_task.due_at)
+        : plant.suggested_next_watering_at
+        ? `Est. ${formatDueLabel(plant.suggested_next_watering_at)}`
+        : `Every ${plant.watering_frequency_days} days`;
+      nextWaterLine.innerHTML = `<strong>Suggested next watering:</strong> `;
+      nextWaterLine.append(document.createTextNode(nextDue));
+
+      const freqLine = document.createElement("span");
+      freqLine.className = "caption";
+      freqLine.textContent = `Watering frequency: Every ~${plant.watering_frequency_days} days`;
+
+      const instrLine = document.createElement("span");
+      instrLine.className = "caption";
+      instrLine.textContent = `Instructions: ${plant.watering_preference}`;
+
+      const soilEstLine = document.createElement("span");
+      soilEstLine.className = "caption";
+      soilEstLine.style.color = "var(--color-terracotta)";
+      soilEstLine.textContent =
+        plant.soil_check_notice ||
+        "Estimated schedule — check the top 3–5 cm of soil before watering.";
+
+      card.append(
+        titleLink,
+        lastWateredLine,
+        nextWaterLine,
+        freqLine,
+        instrLine,
+        soilEstLine
+      );
+      wateringOverviewGrid.appendChild(card);
+    });
+  };
+
   const refreshTasks = async () => {
     try {
-      allTasks = await listCareTasks("all");
+      const [tasksRes, latestPlants] = await Promise.all([
+        listCareTasks("all"),
+        listPlants({ sort: "name_asc" }).catch(() => plantsList),
+      ]);
+      allTasks = tasksRes;
+      if (Array.isArray(latestPlants)) {
+        plantsList = latestPlants;
+      }
+      renderWateringOverview();
       renderCalendar();
     } catch (error) {
       if (error.status === 401) {

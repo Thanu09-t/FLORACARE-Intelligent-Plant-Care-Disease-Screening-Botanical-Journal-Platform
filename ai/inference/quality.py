@@ -20,6 +20,9 @@ class ImageQualityReport:
     mean_brightness: float
     contrast_std: float
     foliage_ratio: float
+    healthy_green_ratio: float
+    yellow_chlorosis_ratio: float
+    brown_necrosis_ratio: float
     issues: list[str]
     feedback: list[str]
 
@@ -41,8 +44,8 @@ def _laplacian_variance_numpy(gray) -> float:
     return float(np.var(lap))
 
 
-def _estimate_botanical_ratio_numpy(rgb_arr) -> float:
-    """Estimate fraction of pixels consistent with green, olive, yellow, or brown plant tissue."""
+def _estimate_botanical_signals_numpy(rgb_arr) -> tuple[float, float, float, float]:
+    """Estimate botanical coverage and split it into healthy green, yellow chlorosis, and brown/dry tissue."""
     r = rgb_arr[:, :, 0].astype(np.float32)
     g = rgb_arr[:, :, 1].astype(np.float32)
     b = rgb_arr[:, :, 2].astype(np.float32)
@@ -50,10 +53,32 @@ def _estimate_botanical_ratio_numpy(rgb_arr) -> float:
     green_dominant = (g > r * 0.90) & (g > b * 1.08) & (g > 28)
     autumn_lesion = (r > b * 1.15) & (g > b * 1.02) & (r > 40) & ((r - b) > 15)
     botanical_mask = green_dominant | autumn_lesion
-    return float(np.mean(botanical_mask))
+
+    total_botanical = int(np.sum(botanical_mask))
+    foliage_ratio = float(total_botanical / max(1, rgb_arr.shape[0] * rgb_arr.shape[1]))
+    if total_botanical == 0:
+        return foliage_ratio, 0.0, 0.0, 0.0
+
+    healthy_mask = botanical_mask & (g >= r * 1.02) & (g > b * 1.10)
+    yellow_mask = (
+        botanical_mask
+        & (~healthy_mask)
+        & (g >= 75.0)
+        & (r >= g * 0.88)
+        & (g >= r * 0.72)
+        & (b < np.minimum(r, g) * 0.78)
+    )
+    brown_mask = botanical_mask & (~healthy_mask) & (~yellow_mask)
+
+    healthy_ratio = float(np.sum(healthy_mask) / total_botanical)
+    yellow_ratio = float(np.sum(yellow_mask) / total_botanical)
+    brown_ratio = float(np.sum(brown_mask) / total_botanical)
+    return foliage_ratio, healthy_ratio, yellow_ratio, brown_ratio
 
 
-def _compute_metrics_pure_python(thumb: Image.Image) -> tuple[float, float, float, float]:
+def _compute_metrics_pure_python(
+    thumb: Image.Image,
+) -> tuple[float, float, float, float, float, float, float]:
     """Pure-Pillow / stdlib equivalent quality metrics when numpy is omitted."""
     w, h = thumb.size
     n = w * h
@@ -63,6 +88,9 @@ def _compute_metrics_pure_python(thumb: Image.Image) -> tuple[float, float, floa
     sum_g = 0.0
     sum_g2 = 0.0
     botanical_count = 0
+    healthy_count = 0
+    yellow_count = 0
+    brown_count = 0
 
     idx = 0
     for offset in range(0, len(pixels), 3):
@@ -80,10 +108,29 @@ def _compute_metrics_pure_python(thumb: Image.Image) -> tuple[float, float, floa
         is_lesion = (r > b * 1.15) and (g > b * 1.02) and (r > 40.0) and ((r - b) > 15.0)
         if is_green or is_lesion:
             botanical_count += 1
+            if (g >= r * 1.02) and (g > b * 1.10):
+                healthy_count += 1
+            elif (
+                (g >= 75.0)
+                and (r >= g * 0.88)
+                and (g >= r * 0.72)
+                and (b < min(r, g) * 0.78)
+            ):
+                yellow_count += 1
+            else:
+                brown_count += 1
 
     mean_brightness = sum_g / n
     contrast_std = math.sqrt(max(0.0, (sum_g2 / n) - (mean_brightness * mean_brightness)))
     foliage_ratio = botanical_count / n
+    if botanical_count > 0:
+        healthy_ratio = healthy_count / botanical_count
+        yellow_ratio = yellow_count / botanical_count
+        brown_ratio = brown_count / botanical_count
+    else:
+        healthy_ratio = 0.0
+        yellow_ratio = 0.0
+        brown_ratio = 0.0
 
     sum_lap = 0.0
     sum_lap2 = 0.0
@@ -111,6 +158,9 @@ def _compute_metrics_pure_python(thumb: Image.Image) -> tuple[float, float, floa
         round(mean_brightness, 2),
         round(contrast_std, 2),
         round(foliage_ratio, 4),
+        round(healthy_ratio, 4),
+        round(yellow_ratio, 4),
+        round(brown_ratio, 4),
     )
 
 
@@ -135,11 +185,21 @@ def assess_image_quality(
         blur_score = round(_laplacian_variance_numpy(gray), 2)
         mean_brightness = round(float(np.mean(gray)), 2)
         contrast_std = round(float(np.std(gray)), 2)
-        foliage_ratio = round(_estimate_botanical_ratio_numpy(rgb_arr), 4)
+        f_ratio, h_ratio, y_ratio, b_ratio = _estimate_botanical_signals_numpy(rgb_arr)
+        foliage_ratio = round(f_ratio, 4)
+        healthy_green_ratio = round(h_ratio, 4)
+        yellow_chlorosis_ratio = round(y_ratio, 4)
+        brown_necrosis_ratio = round(b_ratio, 4)
     else:
-        blur_score, mean_brightness, contrast_std, foliage_ratio = _compute_metrics_pure_python(
-            thumb
-        )
+        (
+            blur_score,
+            mean_brightness,
+            contrast_std,
+            foliage_ratio,
+            healthy_green_ratio,
+            yellow_chlorosis_ratio,
+            brown_necrosis_ratio,
+        ) = _compute_metrics_pure_python(thumb)
 
     issues: list[str] = []
     feedback: list[str] = []
@@ -184,6 +244,9 @@ def assess_image_quality(
         mean_brightness=mean_brightness,
         contrast_std=contrast_std,
         foliage_ratio=foliage_ratio,
+        healthy_green_ratio=healthy_green_ratio,
+        yellow_chlorosis_ratio=yellow_chlorosis_ratio,
+        brown_necrosis_ratio=brown_necrosis_ratio,
         issues=issues,
         feedback=feedback,
     )

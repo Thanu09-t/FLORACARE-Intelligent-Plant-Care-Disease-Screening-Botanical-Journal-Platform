@@ -120,6 +120,7 @@ class PlantDiseasePredictor:
                 alternatives=[],
                 uncertainty_reasons=quality.issues,
                 quality_feedback=quality.feedback,
+                quality_metrics=quality.to_dict(),
             )
             return {
                 "outcome_status": "unsuitable_image",
@@ -140,6 +141,7 @@ class PlantDiseasePredictor:
                 alternatives=[],
                 uncertainty_reasons=["checkpoint_not_loaded"],
                 quality_feedback=quality.feedback,
+                quality_metrics=quality.to_dict(),
             )
             return {
                 "outcome_status": "model_not_trained",
@@ -210,6 +212,7 @@ class PlantDiseasePredictor:
                 alternatives=candidates,
                 uncertainty_reasons=uncertainty_reasons,
                 quality_feedback=quality.feedback,
+                quality_metrics=quality.to_dict(),
             )
             return {
                 "outcome_status": "uncertain",
@@ -231,6 +234,7 @@ class PlantDiseasePredictor:
             alternatives=alternatives,
             uncertainty_reasons=[],
             quality_feedback=quality.feedback,
+            quality_metrics=quality.to_dict(),
         )
 
         return {

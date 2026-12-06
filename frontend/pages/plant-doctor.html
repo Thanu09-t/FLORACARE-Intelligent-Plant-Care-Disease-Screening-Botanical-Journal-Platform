@@ -72,8 +72,8 @@
         </div>
         <h1 class="display-title">AI Plant Doctor</h1>
         <p class="lead" style="max-width: 720px;">
-          Upload or capture a clear photograph of an affected leaf. Every scan checks photo
-          sharpness and lighting, screens visible leaf symptoms when active, and records clear recovery steps.
+          Upload a clear photograph of your plant or leaf to identify possible diseases, damage,
+          or signs of stress.
         </p>
         <p class="caption" id="pd-model-text">Checking Plant Doctor availability...</p>
       </div>
@@ -92,12 +92,16 @@
         </div>
 
         <div class="doctor-grid">
-          <!-- Left: Upload, Drag-and-Drop & Device Camera Capture -->
+          <!-- Left: Upload Plant Image -->
           <div class="doctor-capture-card stack">
             <div class="card__header">
-              <h2 class="card-title">1. Capture or Upload Leaf Photograph</h2>
-              <span class="caption">JPEG · PNG · WebP (max 10 MB)</span>
+              <h2 class="card-title">Upload Plant Image</h2>
+              <span class="caption">JPG · JPEG · PNG · WEBP (max 10 MB)</span>
             </div>
+            <p class="caption">
+              Upload a clear photograph of your plant or leaf to identify possible diseases,
+              damage, or signs of stress.
+            </p>
 
             <div id="pd-drop-area" class="doctor-drop-area">
               <div id="pd-empty-hint" class="stack stack--sm" style="align-items: center;">
@@ -127,12 +131,12 @@
             <input id="pd-native-camera-input" class="sr-only" type="file" accept="image/*" capture="environment" />
 
             <div class="cluster">
-              <button type="button" class="btn btn--secondary btn--sm" id="pd-upload-btn">Upload Photograph</button>
+              <button type="button" class="btn btn--secondary btn--sm" id="pd-upload-btn">Upload Plant Photo</button>
               <button type="button" class="btn btn--sage btn--sm" id="pd-camera-btn">Take Photo (Camera)</button>
               <button type="button" class="btn btn--primary btn--sm" id="pd-capture-btn" hidden>Capture Frame</button>
               <button type="button" class="btn btn--ghost btn--sm" id="pd-cancel-camera-btn" hidden>Cancel Camera</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="pd-retake-btn" disabled>Retake</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="pd-remove-btn" disabled>Remove</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-retake-btn" disabled>Replace Photo</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-remove-btn" disabled>Remove Photo</button>
             </div>
 
             <div class="form-group">
@@ -148,19 +152,20 @@
             </button>
           </div>
 
-          <!-- Right: Structured Diagnosis Report -->
+          <!-- Right: Plant Health Analysis -->
           <div class="doctor-report-card stack">
             <div id="pd-report-empty" class="stack">
-              <span class="eyebrow">2. Diagnosis Report</span>
-              <h2 class="subsection-title">Awaiting Leaf Photograph</h2>
+              <span class="eyebrow">Plant Health Analysis</span>
+              <h2 class="subsection-title">Awaiting Plant Photograph</h2>
               <p class="body-text">
-                Select or capture a photograph and click <strong>Analyze Plant</strong> to run:
+                Select or drop a clear photograph on the left and click <strong>Analyze Plant</strong>
+                to inspect leaf condition, possible causes, and recommended care steps:
               </p>
               <ul class="report-list">
-                <li>Checks resolution, focus sharpness, lighting, and leaf framing</li>
-                <li>Identifies possible leaf spots, blights, rusts, or visible foliage problems when screening is active</li>
-                <li>Never guesses or forces a diagnosis when a photograph is blurry or unclear</li>
-                <li>Provides symptoms, likely causes, practical next steps, and preventive care</li>
+                <li><strong>Plant Health Status &amp; Severity</strong> (Healthy, Possible Disease, Needs Attention, or Unable to Identify)</li>
+                <li><strong>What Is Wrong With the Plant?</strong> — simple explanation of visible symptoms and measurable foliage tones</li>
+                <li><strong>Recommended Solution &amp; What to Avoid</strong> — step-by-step care guidance and when to recheck</li>
+                <li><strong>Plant Care Recommendations &amp; Smart Reminders</strong> — watering, light, soil, fertilizer, and safe follow-up tasks</li>
               </ul>
             </div>
 

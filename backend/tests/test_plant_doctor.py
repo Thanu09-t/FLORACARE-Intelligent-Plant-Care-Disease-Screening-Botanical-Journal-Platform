@@ -394,3 +394,42 @@ def test_plant_doctor_api_persistence_quality_and_isolation(doctor_env):
         )
         assert del_scan.status_code == 200
         assert client_a.get(f"/api/v1/plant-doctor/scans/{scan['id']}").status_code == 404
+
+
+def test_foliage_signal_differentiation_and_structured_care_output(tmp_path):
+    """Ensure green vs brown/dried leaves produce distinct measured signals and valid care/reminder payloads."""
+    predictor = PlantDiseasePredictor(
+        weights_path=tmp_path / "missing_weights.pt",
+        class_map_path=tmp_path / "missing_classes.json",
+    )
+
+    green_img = _make_textured_leaf_image()
+    brown_img = Image.new("RGB", (320, 240), (225, 222, 212))
+    px = brown_img.load()
+    for y in range(40, 200):
+        for x in range(60, 260):
+            # Textured brown/dried foliage tone with contrast for focus sharpness
+            delta = ((x * 7 + y * 13) % 35) - 15
+            px[x, y] = (145 + delta, 88 + delta, 46)
+
+    green_res = predictor.predict_pil(green_img)
+    brown_res = predictor.predict_pil(brown_img)
+
+    assert green_res["outcome_status"] == "model_not_trained"
+    assert brown_res["outcome_status"] == "model_not_trained"
+    assert green_res["quality"]["healthy_green_ratio"] > 0.5
+    assert brown_res["quality"]["brown_necrosis_ratio"] > 0.5
+    assert green_res["health_status_label"] == "Unable to Identify"
+    assert brown_res["health_status_label"] == "Needs Attention"
+    assert brown_res["severity_level"] == "Unable to determine"
+    assert green_res["plain_summary"] != brown_res["plain_summary"]
+    assert brown_res["what_to_avoid"]
+    assert brown_res["recheck_window"]
+    assert set(brown_res["care_recommendations"].keys()) == {
+        "watering",
+        "sunlight",
+        "soil",
+        "fertilizer",
+        "other",
+    }
+    assert any(r["task_type"] == "soil_inspection" for r in brown_res["suggested_reminders"])
