@@ -300,12 +300,15 @@ export function createPlant(payload) {
 
 export function estimatePlantSchedule(params = {}) {
   const qs = new URLSearchParams();
+  if (params.name) qs.set("name", params.name);
   if (params.species) qs.set("species", params.species);
   if (params.category) qs.set("category", params.category);
   if (params.environment) qs.set("environment", params.environment);
   if (params.sunlight) qs.set("sunlight", params.sunlight);
   if (params.soil_type) qs.set("soil_type", params.soil_type);
   if (params.pot_size) qs.set("pot_size", params.pot_size);
+  if (params.watering_style) qs.set("watering_style", params.watering_style);
+  if (params.last_watered_at) qs.set("last_watered_at", params.last_watered_at);
   return apiRequest(`/plants/estimate-schedule?${qs.toString()}`, { method: "GET" });
 }
 

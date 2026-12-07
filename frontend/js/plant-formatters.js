@@ -11,10 +11,15 @@ export const HEALTH_META = {
 };
 
 export const CATEGORY_LABELS = {
+  indoor_plant: "Indoor Plant",
+  outdoor_plant: "Outdoor Plant",
   foliage: "Foliage",
-  flowering: "Flowering",
+  flowering: "Flowering Plant",
   succulent: "Succulent",
+  cactus: "Cactus",
   herb: "Herb",
+  vegetable: "Vegetable",
+  fruit: "Fruit Plant",
   fern: "Fern",
   tree: "Tree",
   climbing: "Climbing",
@@ -22,10 +27,12 @@ export const CATEGORY_LABELS = {
 };
 
 export const SUNLIGHT_LABELS = {
-  full_sun: "Full sun (6+ hrs)",
-  bright_indirect: "Bright indirect light",
-  partial_shade: "Partial shade",
-  low_light: "Low / filtered light",
+  full_sun: "Direct Sunlight",
+  partial_sun: "Partial Sunlight",
+  bright_indirect: "Indirect Sunlight",
+  low_light: "Low Light",
+  partial_shade: "Partial Shade",
+  shade: "Shade",
 };
 
 export const TASK_TYPE_LABELS = {

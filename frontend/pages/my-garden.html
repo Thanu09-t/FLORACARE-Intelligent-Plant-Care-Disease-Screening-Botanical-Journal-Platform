@@ -73,7 +73,7 @@
           </div>
           <div class="cluster">
             <span class="badge badge--sage" id="garden-plant-count">0 plants</span>
-            <button type="button" class="btn btn--primary" id="open-add-plant-btn">Add New Plant</button>
+            <button type="button" class="btn btn--primary" id="open-add-plant-btn">Add a Plant</button>
           </div>
         </div>
       </div>
@@ -92,12 +92,17 @@
             <label class="form-label" for="garden-category">Category</label>
             <select id="garden-category" class="form-select">
               <option value="all">All categories</option>
-              <option value="foliage">Foliage</option>
-              <option value="flowering">Flowering</option>
+              <option value="indoor_plant">Indoor Plant</option>
+              <option value="outdoor_plant">Outdoor Plant</option>
+              <option value="flowering">Flowering Plant</option>
               <option value="succulent">Succulent</option>
+              <option value="cactus">Cactus</option>
               <option value="herb">Herb</option>
-              <option value="fern">Fern</option>
+              <option value="vegetable">Vegetable</option>
+              <option value="fruit">Fruit Plant</option>
               <option value="tree">Tree</option>
+              <option value="foliage">Foliage</option>
+              <option value="fern">Fern</option>
               <option value="climbing">Climbing</option>
               <option value="other">Other</option>
             </select>
@@ -133,154 +138,277 @@
 
   <!-- Add / Edit Plant Modal -->
   <div id="plant-form-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="plant-modal-title" hidden>
-    <div class="modal-panel">
+    <div class="modal-panel modal-panel--wide">
       <div class="modal-header">
-        <h2 id="plant-modal-title" class="subsection-title">Add a New Plant</h2>
+        <div>
+          <h2 id="plant-modal-title" class="subsection-title">Add a Plant</h2>
+          <p class="modal-subtitle">
+            Register your specimen, search botanical guidance, and personalize a smart care schedule.
+          </p>
+        </div>
         <button type="button" class="btn btn--ghost btn--sm" data-close-plant-modal aria-label="Close modal">Close</button>
       </div>
 
       <form id="plant-form" class="form-stack" novalidate>
         <input id="plant-editing-id" type="hidden" />
 
-        <div class="avatar-uploader">
-          <div class="avatar-preview" style="border-radius: var(--radius-md); width: 112px; height: 84px;">
-            <img id="plant-photo-preview" src="../assets/images/botanical-plate-specimen.svg" alt="Plant preview" />
+        <!-- 1. Plant Photograph -->
+        <section class="plant-form-section">
+          <h3 class="plant-form-section__title">Plant Photograph</h3>
+          <div class="plant-photo-uploader" id="plant-photo-dropzone">
+            <div class="plant-photo-uploader__preview">
+              <img id="plant-photo-preview" src="../assets/images/botanical-plate-specimen.svg" alt="Plant preview" />
+            </div>
+            <div class="plant-photo-uploader__controls">
+              <strong class="text-sm" id="plant-photo-filename">No photo uploaded (uses botanical illustration)</strong>
+              <span class="caption">Drag and drop or upload a clear JPG, JPEG, PNG, or WEBP photograph.</span>
+              <input id="plant-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <div class="cluster" style="margin-top: var(--space-1);">
+                <button type="button" class="btn btn--secondary btn--sm" id="plant-upload-photo-btn">
+                  Upload Plant Photo
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" id="plant-remove-photo-btn" hidden>
+                  Remove Photo
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="stack stack--sm">
-            <label class="form-label" for="plant-photo-input">Plant Photograph (Optional)</label>
-            <input id="plant-photo-input" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" />
-          </div>
-        </div>
+        </section>
 
-        <div class="grid grid--2">
-          <div class="form-group" data-field="name">
-            <label class="form-label" for="plant-name">Plant Name *</label>
-            <input id="plant-name" class="form-input" type="text" placeholder="e.g. Living Room Monstera" required />
-            <span class="form-feedback" aria-live="polite"></span>
-          </div>
+        <!-- 2. Basic Plant Information & Searchable Suggestions -->
+        <section class="plant-form-section">
+          <h3 class="plant-form-section__title">Basic Plant Information</h3>
+          <div class="grid grid--2">
+            <div class="form-group plant-autocomplete" data-field="name">
+              <label class="form-label" for="plant-name">Plant Name *</label>
+              <input
+                id="plant-name"
+                class="form-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Search (e.g. Money Plant, Snake Plant, Tulsi) or enter custom..."
+                aria-autocomplete="list"
+                aria-controls="plant-suggestions-list"
+                aria-expanded="false"
+                required
+              />
+              <div id="plant-suggestions-list" class="plant-suggestions-dropdown" role="listbox" hidden></div>
+              <span class="caption">Start typing to select from FLORACARE’s library or type any custom name.</span>
+              <span class="form-feedback" aria-live="polite"></span>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label" for="plant-species">Species</label>
-            <input id="plant-species" class="form-input" type="text" placeholder="e.g. Monstera deliciosa" />
-          </div>
-        </div>
-
-        <div class="grid grid--3">
-          <div class="form-group">
-            <label class="form-label" for="plant-category">Plant Category</label>
-            <select id="plant-category" class="form-select">
-              <option value="foliage">Foliage</option>
-              <option value="flowering">Flowering</option>
-              <option value="succulent">Succulent</option>
-              <option value="herb">Herb</option>
-              <option value="fern">Fern</option>
-              <option value="tree">Tree</option>
-              <option value="climbing">Climbing</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="plant-environment">Indoor or Outdoor</label>
-            <select id="plant-environment" class="form-select">
-              <option value="indoor">Indoor</option>
-              <option value="outdoor">Outdoor</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="plant-acquired-date">Date Planted / Purchased</label>
-            <input id="plant-acquired-date" class="form-input" type="date" />
-          </div>
-        </div>
-
-        <div class="grid grid--2">
-          <div class="form-group">
-            <label class="form-label" for="plant-location">Location in Home / Garden</label>
-            <input id="plant-location" class="form-input" type="text" placeholder="e.g. East Window Shelf" />
+            <div class="form-group">
+              <label class="form-label" for="plant-species">Scientific Name (Optional)</label>
+              <input id="plant-species" class="form-input" type="text" placeholder="Auto-filled when known, or enter manually" />
+              <span class="caption">Populated automatically for library species; blank unless known or entered.</span>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="plant-sunlight">Sunlight Conditions</label>
-            <select id="plant-sunlight" class="form-select">
-              <option value="bright_indirect">Bright indirect light</option>
-              <option value="full_sun">Full sun (6+ hrs)</option>
-              <option value="partial_shade">Partial shade</option>
-              <option value="low_light">Low / filtered light</option>
-            </select>
+          <div id="plant-library-hint" class="plant-library-hint" hidden></div>
+
+          <div class="grid grid--3">
+            <div class="form-group">
+              <label class="form-label" for="plant-category">Plant Category *</label>
+              <select id="plant-category" class="form-select">
+                <option value="indoor_plant">Indoor Plant</option>
+                <option value="outdoor_plant">Outdoor Plant</option>
+                <option value="flowering">Flowering Plant</option>
+                <option value="succulent">Succulent</option>
+                <option value="cactus">Cactus</option>
+                <option value="herb">Herb</option>
+                <option value="vegetable">Vegetable</option>
+                <option value="fruit">Fruit Plant</option>
+                <option value="tree">Tree</option>
+                <option value="other">Other</option>
+                <optgroup label="Additional Botanical Categories">
+                  <option value="foliage">Foliage</option>
+                  <option value="fern">Fern</option>
+                  <option value="climbing">Climbing</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="plant-environment">Placement Environment</label>
+              <select id="plant-environment" class="form-select">
+                <option value="indoor">Indoor</option>
+                <option value="outdoor">Outdoor</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="plant-acquired-date">Date Added</label>
+              <input id="plant-acquired-date" class="form-input" type="date" />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="grid grid--2">
-          <div class="form-group">
-            <label class="form-label" for="plant-soil">Soil Type</label>
-            <input id="plant-soil" class="form-input" type="text" placeholder="e.g. Chunky well-draining aroid mix" />
+        <!-- 3. Plant Location & Growing Conditions -->
+        <section class="plant-form-section">
+          <h3 class="plant-form-section__title">Location &amp; Growing Conditions</h3>
+          <div class="grid grid--2">
+            <div class="form-group">
+              <label class="form-label" for="plant-location-select">Plant Location</label>
+              <select id="plant-location-select" class="form-select">
+                <option value="Living Room">Living Room</option>
+                <option value="Bedroom">Bedroom</option>
+                <option value="Balcony">Balcony</option>
+                <option value="Garden">Garden</option>
+                <option value="Terrace">Terrace</option>
+                <option value="Office">Office</option>
+                <option value="Other">Other</option>
+              </select>
+              <input
+                id="plant-location-custom"
+                class="form-input"
+                type="text"
+                placeholder="Enter custom spot (e.g. East Kitchen Window)"
+                style="margin-top: var(--space-2);"
+                hidden
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="plant-sunlight">Sunlight Availability *</label>
+              <select id="plant-sunlight" class="form-select">
+                <option value="full_sun">Direct Sunlight</option>
+                <option value="partial_sun">Partial Sunlight</option>
+                <option value="bright_indirect" selected>Indirect Sunlight</option>
+                <option value="low_light">Low Light</option>
+                <option value="shade">Shade</option>
+                <option value="partial_shade">Partial Shade</option>
+              </select>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="plant-health-status">Current Health Status</label>
-            <select id="plant-health-status" class="form-select">
-              <option value="healthy">Healthy</option>
-              <option value="needs_attention">Needs Attention</option>
-              <option value="critical">Critical</option>
-            </select>
-          </div>
-        </div>
+          <div class="grid grid--2">
+            <div class="form-group">
+              <label class="form-label" for="plant-watering-style">Watering Information</label>
+              <select id="plant-watering-style" class="form-select">
+                <option value="not_sure">Not sure (suggest based on plant details)</option>
+                <option value="frequent">Frequently watered</option>
+                <option value="moderate" selected>Moderately watered</option>
+                <option value="occasional">Occasionally watered</option>
+              </select>
+            </div>
 
-        <div class="grid grid--2">
-          <div class="form-group">
-            <label class="form-label" for="plant-watering-pref">Watering Instructions</label>
-            <input
-              id="plant-watering-pref"
-              class="form-input"
-              type="text"
-              placeholder="Auto-estimated from plant type (or enter custom guidance)"
-            />
+            <div class="form-group">
+              <label class="form-label" for="plant-last-watered">Last Watered Date (If Known)</label>
+              <input id="plant-last-watered" class="form-input" type="date" />
+            </div>
           </div>
 
-          <div class="form-group" data-field="watering_frequency_days">
-            <label class="form-label" for="plant-watering-days">Estimated Watering Interval (Days)</label>
-            <input id="plant-watering-days" class="form-input" type="number" min="1" max="90" placeholder="Auto-estimated (optional override)" />
-            <span class="caption" id="plant-schedule-preview">Select species, placement, and sunlight for an adaptive estimate.</span>
-            <span class="form-feedback" aria-live="polite"></span>
+          <div class="grid grid--3">
+            <div class="form-group">
+              <label class="form-label" for="plant-pot-size">Pot / Container Size</label>
+              <select id="plant-pot-size" class="form-select">
+                <option value="small">Small pot (&lt; 15 cm)</option>
+                <option value="medium" selected>Medium container (15–28 cm)</option>
+                <option value="large">Large container (&gt; 28 cm)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="plant-soil">Soil Type (Optional)</label>
+              <input id="plant-soil" class="form-input" type="text" placeholder="e.g. Well-draining potting mix" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="plant-health-status">Current Health Status</label>
+              <select id="plant-health-status" class="form-select">
+                <option value="healthy">Healthy</option>
+                <option value="needs_attention">Needs Attention</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <label class="cluster" style="cursor: pointer;" id="plant-auto-reminders-wrap">
-          <input id="plant-auto-reminders" type="checkbox" checked />
-          <span class="text-sm">Automatically schedule breed-specific essentials (sunlight checks, soil moisture, fertilizing, leaf cleaning, pruning, pest inspection)</span>
-        </label>
+          <div class="grid grid--2">
+            <div class="form-group" data-field="watering_frequency_days">
+              <label class="form-label" for="plant-watering-days">Custom Watering Interval (Days, Optional)</label>
+              <input id="plant-watering-days" class="form-input" type="number" min="1" max="90" placeholder="Leave blank for adaptive suggestion" />
+              <span class="form-feedback" aria-live="polite"></span>
+            </div>
 
-        <div class="grid grid--2">
-          <div class="form-group">
-            <label class="form-label" for="plant-pot-size">Pot / Container Size</label>
-            <select id="plant-pot-size" class="form-select">
-              <option value="small">Small pot (&lt; 15 cm)</option>
-              <option value="medium" selected>Medium container (15–28 cm)</option>
-              <option value="large">Large container (&gt; 28 cm)</option>
-              <option value="in_ground">In-ground bed</option>
-            </select>
+            <div class="form-group">
+              <label class="form-label" for="plant-watering-pref">Watering Notes / Guidance</label>
+              <input id="plant-watering-pref" class="form-input" type="text" placeholder="Auto-estimated from plant type, or enter notes" />
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="plant-soil-moisture">Current Soil Moisture Note</label>
-            <input id="plant-soil-moisture" class="form-input" type="text" placeholder="e.g. Top 4 cm slightly dry, draining well" />
+          <div id="plant-estimate-box" class="plant-estimate-card">
+            <div class="cluster" style="justify-content: space-between;">
+              <strong class="text-sm" style="color: var(--color-evergreen);">Suggested Smart Care Preview</strong>
+              <span class="badge badge--sage" id="plant-estimate-badge">Estimating...</span>
+            </div>
+            <p class="text-sm" id="plant-schedule-preview" style="margin: 0;">
+              Select plant details for an adaptive watering cadence suggestion.
+            </p>
+            <span class="caption" id="plant-schedule-soil-notice">
+              Estimated dates are suggestions — always check top soil moisture before watering.
+            </span>
           </div>
-        </div>
+        </section>
 
-        <div class="form-group">
-          <label class="form-label" for="plant-notes">Additional Notes</label>
-          <textarea id="plant-notes" class="form-textarea" placeholder="Repotting history, fertilizer sensitivity, observation notes..."></textarea>
-        </div>
+        <!-- 4. Additional Information -->
+        <section class="plant-form-section">
+          <h3 class="plant-form-section__title">Additional Information</h3>
+          <div class="grid grid--2">
+            <div class="form-group">
+              <label class="form-label" for="plant-soil-moisture">Observed Soil Moisture (Optional)</label>
+              <input id="plant-soil-moisture" class="form-input" type="text" placeholder="e.g. Top 3 cm dry, bottom slightly damp" />
+            </div>
 
-        <div class="cluster">
+            <div class="form-group">
+              <label class="form-label" for="plant-notes">Optional Notes</label>
+              <textarea id="plant-notes" class="form-textarea" rows="2" placeholder="Repotting history, window direction, fertilizing observations..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div class="cluster" style="justify-content: flex-end; padding-top: var(--space-2);">
+          <button type="button" class="btn btn--secondary" data-close-plant-modal>Cancel</button>
           <button type="submit" class="btn btn--primary btn--lg" id="plant-save-btn">
             <span class="btn__spinner" aria-hidden="true"></span>
             <span class="btn__label">Save Plant</span>
           </button>
-          <button type="button" class="btn btn--secondary" data-close-plant-modal>Cancel</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Post-Save Smart Schedule Review & Confirmation Modal -->
+  <div id="schedule-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title" hidden>
+    <div class="modal-panel modal-panel--wide stack">
+      <div class="modal-header" style="margin-bottom: 0;">
+        <div>
+          <h2 id="schedule-modal-title" class="subsection-title">Personalize Care Reminders</h2>
+          <p class="modal-subtitle" id="schedule-modal-subtitle">
+            Review suggested reminders tailored to your plant’s category, sunlight, and location.
+          </p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-schedule-modal aria-label="Close schedule review">Skip</button>
+      </div>
+
+      <div id="schedule-confirm-banner" class="plant-estimate-card">
+        <div class="cluster" style="justify-content: space-between;">
+          <strong class="text-sm" id="schedule-watering-summary">Suggested Next Watering Date (Estimate)</strong>
+          <span class="badge badge--forest" id="schedule-watering-badge">Suggested</span>
+        </div>
+        <p class="caption" id="schedule-disclaimer-text" style="margin: 0;">
+          Estimated schedule — always check soil moisture before watering. Adjust any interval or date below before saving.
+        </p>
+      </div>
+
+      <div id="schedule-review-list" class="schedule-review-list"></div>
+
+      <div class="cluster" style="justify-content: flex-end; padding-top: var(--space-2);">
+        <button type="button" class="btn btn--secondary" data-close-schedule-modal>Keep Watering Suggestion Only</button>
+        <button type="button" class="btn btn--primary btn--lg" id="confirm-schedules-btn">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Confirm &amp; Save Reminders</span>
+        </button>
+      </div>
     </div>
   </div>
 

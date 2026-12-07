@@ -17,22 +17,28 @@ from app.services.recurrence import compute_legacy_recurrence_days, get_zone
 
 # Species / leaf breed heuristics so every plant gets breed-appropriate water & light schedules
 _SPECIES_BASE_WATERING_DAYS: list[tuple[tuple[str, ...], int, str]] = [
-    (("cactus", "echinocactus", "opuntia", "lithops"), 18, "Arid desert morphology stores water in stems."),
-    (("succulent", "aloe", "haworthia", "echeveria", "jade", "crassula", "sansevieria", "snake plant", "zamioculcas", "zz plant"), 14, "Fleshy leaves or rhizomes tolerate extended dry-down cycles."),
+    (("cactus", "cactaceae", "echinocactus", "opuntia", "lithops"), 18, "Arid desert morphology stores water in stems."),
+    (("succulent", "aloe", "haworthia", "echeveria", "jade", "crassula", "sansevieria", "snake plant", "dracaena trifasciata", "zamioculcas", "zz plant"), 14, "Fleshy leaves or rhizomes tolerate extended dry-down cycles."),
     (("orchid", "phalaenopsis"), 9, "Epiphytic bark media drains rapidly and prefers soak-and-dry cycles."),
     (("fern", "adiantum", "maidenhair", "calathea", "maranta", "peace lily", "spathiphyllum", "areca", "palm"), 4, "Fine roots and thin foliage prefer consistent moisture without soggy soil."),
-    (("basil", "tulsi", "holy basil", "mint", "coriander", "cilantro", "parsley", "tomato", "herb"), 3, "Active culinary herbs and fruiting leaves transpire quickly in warm light."),
+    (("tomato", "cucumber", "pepper", "vegetable", "basil", "tulsi", "holy basil", "ocimum tenuiflorum", "mint", "coriander", "cilantro", "parsley", "herb"), 3, "Active culinary herbs and fruiting crops transpire quickly in warm light."),
+    (("strawberry", "lemon", "citrus", "fruit"), 4, "Fruiting crops benefit from steady root-zone hydration without standing water."),
     (("rosemary", "lavender", "thyme", "sage", "olive", "olea"), 9, "Mediterranean woody roots prefer airy soil that dries partway between waterings."),
     (("monstera", "philodendron", "pothos", "money plant", "epipremnum", "ficus", "rubber", "dracaena", "spider plant", "chlorophytum", "croton"), 7, "Tropical foliage thrives when the top 3–5 cm dry between waterings."),
     (("rose", "hibiscus", "jasmine", "bougainvillea", "begonia"), 5, "Flowering foliage balances steady hydration during bud set with good airflow."),
 ]
 
 _CATEGORY_DEFAULTS: dict[str, int] = {
-    "succulent": 14,
-    "fern": 4,
-    "herb": 4,
-    "flowering": 6,
+    "indoor_plant": 7,
+    "outdoor_plant": 5,
     "foliage": 7,
+    "flowering": 6,
+    "succulent": 14,
+    "cactus": 18,
+    "herb": 4,
+    "vegetable": 3,
+    "fruit": 4,
+    "fern": 4,
     "climbing": 6,
     "tree": 9,
     "other": 7,
@@ -74,6 +80,15 @@ def suggest_schedules_for_plant(
     if plant.sunlight == "full_sun":
         adjusted_days *= 0.85
         factors.append("Full sun drives higher transpiration.")
+    elif plant.sunlight == "partial_sun":
+        adjusted_days *= 0.95
+        factors.append("Partial sunlight balances steady growth and moderate evaporation.")
+    elif plant.sunlight == "partial_shade":
+        adjusted_days *= 1.1
+        factors.append("Partial shade moderates surface evaporation.")
+    elif plant.sunlight == "shade":
+        adjusted_days *= 1.25
+        factors.append("Shaded placement retains potting moisture longer.")
     elif plant.sunlight == "low_light":
         adjusted_days *= 1.3
         factors.append("Low light slows moisture uptake to prevent root rot.")
@@ -123,7 +138,7 @@ def suggest_schedules_for_plant(
         ),
     ]
 
-    if plant.category in ("foliage", "tree", "climbing", "flowering"):
+    if plant.category in ("foliage", "indoor_plant", "tree", "climbing", "flowering"):
         suggestions.append(
             SuggestedScheduleItem(
                 task_type="leaf_cleaning",
@@ -135,8 +150,8 @@ def suggest_schedules_for_plant(
             )
         )
 
-    if plant.category != "succulent":
-        fert_months = 1 if plant.category in ("flowering", "herb") else 1
+    if plant.category not in ("succulent", "cactus"):
+        fert_months = 1 if plant.category in ("flowering", "herb", "vegetable", "fruit") else 1
         suggestions.append(
             SuggestedScheduleItem(
                 task_type="fertilizing",
@@ -187,11 +202,13 @@ async def apply_suggested_schedules(
     *,
     task_types: list[str] | None = None,
     task_timezone: str | None = None,
+    overrides: list | None = None,
 ) -> list[CareTask]:
     """Persist suggested schedules without creating duplicate active tasks of the same type."""
     tz_name = task_timezone or (user.profile.timezone if user.profile else "UTC") or "UTC"
     suggestions = suggest_schedules_for_plant(plant, user_timezone=tz_name)
     selected_types = set(task_types) if task_types else None
+    override_map = {ov.task_type: ov for ov in (overrides or [])}
 
     existing_active = list(
         (
@@ -204,13 +221,39 @@ async def apply_suggested_schedules(
             )
         ).all()
     )
-    active_types = {t.task_type for t in existing_active}
+    active_by_type = {t.task_type: t for t in existing_active}
 
-    created: list[CareTask] = []
+    changed: list[CareTask] = []
     for item in suggestions:
         if selected_types is not None and item.task_type not in selected_types:
             continue
-        if item.task_type in active_types:
+
+        ov = override_map.get(item.task_type)
+        rec_unit = ov.recurrence_unit if ov and ov.recurrence_unit else item.recurrence_unit
+        rec_interval = ov.recurrence_interval if ov and ov.recurrence_interval else item.recurrence_interval
+        if ov and ov.first_due_at:
+            raw_due = ov.first_due_at
+            if raw_due.tzinfo is None:
+                due_at = raw_due.replace(tzinfo=get_zone(tz_name)).astimezone(timezone.utc)
+            else:
+                due_at = ensure_utc(raw_due)
+        else:
+            due_at = item.recommended_first_due_at
+        legacy_days = compute_legacy_recurrence_days(rec_unit, rec_interval)
+
+        if item.task_type in active_by_type:
+            if ov is not None:
+                existing_task = active_by_type[item.task_type]
+                existing_task.due_at = due_at
+                existing_task.snoozed_until = None
+                existing_task.recurrence_unit = rec_unit
+                existing_task.recurrence_interval = rec_interval
+                existing_task.recurrence_days = legacy_days
+                existing_task.task_timezone = tz_name
+                existing_task.is_adaptive = True
+                if item.task_type == "watering":
+                    plant.watering_frequency_days = max(1, min(90, legacy_days or rec_interval))
+                changed.append(existing_task)
             continue
 
         task = CareTask(
@@ -219,26 +262,24 @@ async def apply_suggested_schedules(
             task_type=item.task_type,
             title=item.title,
             notes=item.rationale,
-            due_at=item.recommended_first_due_at,
-            recurrence_unit=item.recurrence_unit,
-            recurrence_interval=item.recurrence_interval,
-            recurrence_days=compute_legacy_recurrence_days(
-                item.recurrence_unit, item.recurrence_interval
-            ),
+            due_at=due_at,
+            recurrence_unit=rec_unit,
+            recurrence_interval=rec_interval,
+            recurrence_days=legacy_days,
             task_timezone=tz_name,
             is_adaptive=True,
             condition_note="Generated from species & environment profile",
         )
         db.add(task)
-        created.append(task)
-        active_types.add(item.task_type)
+        changed.append(task)
+        active_by_type[item.task_type] = task
 
-    if created:
+    if changed:
         await db.commit()
-        for t in created:
+        for t in changed:
             await db.refresh(t)
 
-    return created
+    return changed
 
 
 async def adapt_schedules_for_condition(

@@ -7,10 +7,15 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 PlantCategory = Literal[
+    "indoor_plant",
+    "outdoor_plant",
     "foliage",
     "flowering",
     "succulent",
+    "cactus",
     "herb",
+    "vegetable",
+    "fruit",
     "fern",
     "tree",
     "climbing",
@@ -18,7 +23,15 @@ PlantCategory = Literal[
 ]
 PlantEnvironment = Literal["indoor", "outdoor"]
 PotSize = Literal["small", "medium", "large"]
-SunlightCondition = Literal["full_sun", "bright_indirect", "partial_shade", "low_light"]
+SunlightCondition = Literal[
+    "full_sun",
+    "partial_sun",
+    "bright_indirect",
+    "low_light",
+    "partial_shade",
+    "shade",
+]
+WateringStyle = Literal["frequent", "moderate", "occasional", "not_sure"]
 HealthStatus = Literal["healthy", "needs_attention", "critical"]
 
 CareTaskType = Literal[
@@ -93,6 +106,7 @@ class PlantCreateRequest(BaseModel):
     pot_size: PotSize = "medium"
     last_watered_at: datetime | None = None
     soil_moisture_note: str | None = Field(default=None, max_length=200)
+    watering_style: WateringStyle | None = None
     watering_preference: str | None = Field(default=None, max_length=120)
     watering_frequency_days: int | None = Field(default=None, ge=1, le=90)
     health_status: HealthStatus = "healthy"
@@ -126,6 +140,8 @@ class ScheduleEstimateResponse(BaseModel):
     watering_instructions: str
     soil_check_notice: str
     confidence_basis: str
+    suggested_next_watering_at: datetime | None = None
+    needs_confirmation: bool = False
 
 
 class PlantUpdateRequest(BaseModel):
@@ -140,6 +156,7 @@ class PlantUpdateRequest(BaseModel):
     pot_size: PotSize | None = None
     last_watered_at: datetime | None = None
     soil_moisture_note: str | None = Field(default=None, max_length=200)
+    watering_style: WateringStyle | None = None
     watering_preference: str | None = Field(default=None, min_length=2, max_length=120)
     watering_frequency_days: int | None = Field(default=None, ge=1, le=90)
     health_status: HealthStatus | None = None
@@ -339,9 +356,17 @@ class SuggestedScheduleItem(BaseModel):
     rationale: str
 
 
+class ScheduleOverrideItem(BaseModel):
+    task_type: CareTaskType
+    recurrence_unit: RecurrenceUnit | None = None
+    recurrence_interval: int | None = Field(default=None, ge=1, le=365)
+    first_due_at: datetime | None = None
+
+
 class ApplySuggestedSchedulesRequest(BaseModel):
     task_types: list[CareTaskType] | None = None
     task_timezone: str | None = Field(default=None, max_length=64)
+    overrides: list[ScheduleOverrideItem] | None = None
 
     @field_validator("task_timezone")
     @classmethod

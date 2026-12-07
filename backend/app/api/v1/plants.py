@@ -96,22 +96,41 @@ async def create_my_plant(
     summary="Preview adaptive initial watering schedule from plant conditions",
 )
 async def estimate_schedule_preview(
+    name: str = Query(default="Plant", max_length=120),
     species: str | None = Query(default=None, max_length=160),
     category: str = Query(default="foliage", max_length=40),
     environment: str = Query(default="indoor", max_length=20),
     sunlight: str = Query(default="bright_indirect", max_length=40),
     soil_type: str | None = Query(default=None, max_length=120),
     pot_size: str = Query(default="medium", max_length=20),
+    watering_style: str | None = Query(default=None, max_length=24),
+    last_watered_at: str | None = Query(default=None, max_length=40),
     _user: User = Depends(get_current_user),
 ) -> ScheduleEstimateResponse:
     """Preview an estimated watering interval and soil-check notice from species and conditions."""
+    from datetime import datetime as _dt
+
+    parsed_last_watered = None
+    if last_watered_at and last_watered_at.strip():
+        try:
+            raw_val = last_watered_at.strip()
+            if len(raw_val) == 10:
+                parsed_last_watered = _dt.fromisoformat(f"{raw_val}T09:00:00+00:00")
+            else:
+                parsed_last_watered = _dt.fromisoformat(raw_val.replace("Z", "+00:00"))
+        except ValueError:
+            parsed_last_watered = None
+
     return estimate_initial_watering_plan(
+        name=name,
         species=species,
         category=category,
         environment=environment,
         sunlight=sunlight,
         soil_type=soil_type,
         pot_size=pot_size,
+        watering_style=watering_style,
+        last_watered_at=parsed_last_watered,
     )
 
 
@@ -298,6 +317,7 @@ async def apply_plant_suggested_schedules(
         plant,
         task_types=payload.task_types,
         task_timezone=payload.task_timezone,
+        overrides=payload.overrides,
     )
     return [serialize_care_task(t, plant.name) for t in created]
 

@@ -41,9 +41,11 @@ def serialize_notification(item: Notification) -> NotificationResponse:
 
 _SUNLIGHT_LABELS = {
     "full_sun": "full sun (6+ hrs direct light)",
+    "partial_sun": "partial sunlight (3–5 hrs sun)",
     "bright_indirect": "bright indirect light",
     "partial_shade": "filtered or partial shade",
     "low_light": "low to medium indoor light",
+    "shade": "cool / full shade",
 }
 
 

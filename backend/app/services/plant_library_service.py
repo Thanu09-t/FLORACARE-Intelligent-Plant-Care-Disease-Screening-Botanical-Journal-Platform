@@ -85,6 +85,7 @@ def search_plant_library(
             if needle in item.common_name.lower()
             or needle in item.scientific_name.lower()
             or needle in item.description.lower()
+            or any(needle in alias.lower() for alias in item.aliases)
             or any(needle in d.lower() for d in item.common_diseases)
         ]
 

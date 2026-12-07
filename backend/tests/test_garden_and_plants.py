@@ -466,3 +466,153 @@ def test_smart_watering_estimates_and_enriched_garden_summary(garden_env):
         assert len(by_name["Window Aloe"]["upcoming_activities"]) >= 1
         assert by_name["Window Aloe"]["latest_diagnosis"] == "Lower leaf tip browning"
         assert "Estimated schedule" in by_name["Window Aloe"]["soil_check_notice"]
+
+
+def test_complete_plant_registration_search_categories_and_overrides(garden_env):
+    """Verify expanded categories, sunlight levels, library search, watering styles, and schedule overrides."""
+    test_app, _ = garden_env
+
+    with TestClient(test_app) as client:
+        _register_and_login(client, "Priya Grower", "priya@example.com")
+
+        # 1. Searchable plant library includes requested common plants and aliases
+        for query in (
+            "Money Plant",
+            "Snake Plant",
+            "Aloe Vera",
+            "Peace Lily",
+            "Spider Plant",
+            "Tulsi",
+            "Rose",
+            "Hibiscus",
+            "Tomato",
+            "Basil",
+            "Cactus",
+        ):
+            lib_res = client.get(f"/api/v1/plant-library?q={query}")
+            assert lib_res.status_code == 200
+            assert len(lib_res.json()) >= 1, f"Expected library match for {query}"
+
+        # 2. Estimate schedule reflects watering_style & flags insufficient info when species omitted or not_sure
+        unsure_est = client.get(
+            "/api/v1/plants/estimate-schedule",
+            params={
+                "name": "Mystery Cutting",
+                "category": "indoor_plant",
+                "sunlight": "partial_sun",
+                "watering_style": "not_sure",
+            },
+        )
+        assert unsure_est.status_code == 200
+        assert unsure_est.json()["needs_confirmation"] is True
+        assert unsure_est.json()["suggested_next_watering_at"] is not None
+
+        cactus_est = client.get(
+            "/api/v1/plants/estimate-schedule",
+            params={
+                "name": "Desert Cactus",
+                "species": "Cactaceae spp.",
+                "category": "cactus",
+                "sunlight": "full_sun",
+                "watering_style": "occasional",
+            },
+        )
+        tomato_est = client.get(
+            "/api/v1/plants/estimate-schedule",
+            params={
+                "name": "Patio Tomato",
+                "species": "Solanum lycopersicum",
+                "category": "vegetable",
+                "environment": "outdoor",
+                "sunlight": "full_sun",
+                "watering_style": "frequent",
+            },
+        )
+        assert cactus_est.status_code == 200 and tomato_est.status_code == 200
+        assert (
+            cactus_est.json()["recommended_frequency_days"]
+            > tomato_est.json()["recommended_frequency_days"]
+        )
+
+        # 3. Register plant with new categories, location, shade, watering_style, last_watered_at, and photo
+        create_res = client.post(
+            "/api/v1/plants",
+            headers=_csrf_headers(client),
+            json={
+                "name": "Money Plant",
+                "species": "Epipremnum aureum",
+                "category": "indoor_plant",
+                "environment": "indoor",
+                "location_detail": "Living Room",
+                "sunlight": "shade",
+                "watering_style": "moderate",
+                "last_watered_at": "2026-12-01T09:00:00Z",
+                "notes": "Trailing on high wooden shelf",
+            },
+        )
+        assert create_res.status_code == 201, create_res.text
+        plant_data = create_res.json()
+        plant_id = plant_data["id"]
+        assert plant_data["category"] == "indoor_plant"
+        assert plant_data["location_detail"] == "Living Room"
+        assert plant_data["sunlight"] == "shade"
+        assert plant_data["last_watered_at"] is not None
+
+        upload_res = client.post(
+            f"/api/v1/plants/{plant_id}/images",
+            headers=_csrf_headers(client),
+            data={"image_type": "cover", "is_primary": "true"},
+            files={"image": ("money_plant.png", _png_bytes(), "image/png")},
+        )
+        assert upload_res.status_code == 201
+        img_id = upload_res.json()["id"]
+
+        # 4. Confirm customized care schedule overrides (no duplicate watering tasks created)
+        apply_res = client.post(
+            f"/api/v1/plants/{plant_id}/apply-suggested-schedules",
+            headers=_csrf_headers(client),
+            json={
+                "task_types": ["watering", "fertilizing", "pruning"],
+                "task_timezone": "Asia/Kolkata",
+                "overrides": [
+                    {
+                        "task_type": "watering",
+                        "recurrence_unit": "custom_days",
+                        "recurrence_interval": 10,
+                        "first_due_at": "2026-12-15T09:00:00",
+                    },
+                    {
+                        "task_type": "fertilizing",
+                        "recurrence_unit": "monthly",
+                        "recurrence_interval": 2,
+                        "first_due_at": "2026-12-20T09:00:00",
+                    },
+                ],
+            },
+        )
+        assert apply_res.status_code == 201, apply_res.text
+
+        refreshed = client.get(f"/api/v1/plants/{plant_id}").json()
+        watering_tasks = [t for t in refreshed["upcoming_reminders"] if t["task_type"] == "watering"]
+        assert len(watering_tasks) == 1
+        assert refreshed["watering_frequency_days"] == 10
+        assert refreshed["primary_image_url"] is not None
+
+        # 5. Update and remove primary image & delete plant cleanly
+        patch_res = client.patch(
+            f"/api/v1/plants/{plant_id}",
+            headers=_csrf_headers(client),
+            json={"location_detail": "Balcony", "environment": "outdoor", "watering_style": "frequent"},
+        )
+        assert patch_res.status_code == 200
+        assert patch_res.json()["location_detail"] == "Balcony"
+
+        del_img_res = client.delete(
+            f"/api/v1/plants/{plant_id}/images/{img_id}",
+            headers=_csrf_headers(client),
+        )
+        assert del_img_res.status_code == 200
+
+        del_plant_res = client.delete(f"/api/v1/plants/{plant_id}", headers=_csrf_headers(client))
+        assert del_plant_res.status_code == 200
+        assert client.get(f"/api/v1/plants/{plant_id}").status_code == 404

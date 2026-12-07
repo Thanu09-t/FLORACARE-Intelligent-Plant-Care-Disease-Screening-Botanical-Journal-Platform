@@ -205,9 +205,11 @@ async def analyze_and_store_diagnosis(
     if linked_plant is not None and care_recs:
         sunlight_labels = {
             "full_sun": "Full sun (6+ hrs direct light)",
+            "partial_sun": "Partial sunlight (3–5 hrs light)",
             "bright_indirect": "Bright indirect light",
             "partial_shade": "Filtered / partial shade",
             "low_light": "Low to medium indoor light",
+            "shade": "Cool / full shade",
         }
         sun_txt = sunlight_labels.get(linked_plant.sunlight, linked_plant.sunlight.replace("_", " "))
         soil_txt = linked_plant.soil_type or "Breathable well-draining potting mix"

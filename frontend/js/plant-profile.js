@@ -150,6 +150,8 @@ export function initPlantProfilePage() {
 
       const doctorHeroLink = document.querySelector("#profile-doctor-link");
       if (doctorHeroLink) doctorHeroLink.href = `./plant-doctor.html?plant_id=${plant.id}`;
+      const editPlantLink = document.querySelector("#profile-edit-plant-link");
+      if (editPlantLink) editPlantLink.href = `./my-garden.html?edit=${plant.id}`;
       const doctorInlineLink = document.querySelector("#profile-doctor-inline-link");
       if (doctorInlineLink) doctorInlineLink.href = `./plant-doctor.html?plant_id=${plant.id}`;
       const growthLink = document.querySelector("#profile-growth-link");

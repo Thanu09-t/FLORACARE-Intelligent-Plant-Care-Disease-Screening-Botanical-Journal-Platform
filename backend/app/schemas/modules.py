@@ -117,7 +117,9 @@ class PlantLibraryEntryResponse(BaseModel):
     slug: str
     common_name: str
     scientific_name: str
+    aliases: list[str] = []
     category: str
+    default_environment: str | None = None
     photo_url: str
     description: str
     sunlight_requirements: str

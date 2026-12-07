@@ -120,6 +120,8 @@ def estimate_initial_watering_plan(
     soil_type: str | None = None,
     pot_size: str = "medium",
     location_detail: str | None = None,
+    watering_style: str | None = None,
+    last_watered_at: datetime | None = None,
 ) -> ScheduleEstimateResponse:
     """Compute a conservative initial watering interval & care note from plant attributes."""
     from app.services.schedule_intelligence import suggest_schedules_for_plant
@@ -151,22 +153,47 @@ def estimate_initial_watering_plan(
     else:
         freq_days = 7
 
+    style_note = ""
+    if watering_style == "frequent":
+        freq_days = max(2, round(freq_days * 0.78))
+        style_note = " Adjusted slightly closer based on your frequent watering note (guard against soggy roots)."
+    elif watering_style == "occasional":
+        freq_days = min(30, round(freq_days * 1.22))
+        style_note = " Adjusted slightly wider based on occasional watering preference."
+    elif watering_style == "moderate":
+        style_note = " Balanced for moderate watering cadence."
+    elif watering_style == "not_sure":
+        style_note = " Please confirm or fine-tune this suggested interval once you inspect soil moisture."
+
+    freq_days = max(1, min(90, freq_days))
+    pref_label_prefix = {
+        "frequent": "Frequently watered — ",
+        "moderate": "Moderately watered — ",
+        "occasional": "Occasionally watered — ",
+    }.get(watering_style or "", "")
     pref_text = (
-        f"Every ~{freq_days} days — check top 3–5 cm of soil before watering"
+        f"{pref_label_prefix}Every ~{freq_days} days — check top 3–5 cm of soil before watering"
         if freq_days >= 4
-        else f"Every ~{freq_days} days — keep top soil lightly moist without soggy standing water"
-    )
+        else f"{pref_label_prefix}Every ~{freq_days} days — keep top soil lightly moist without soggy standing water"
+    )[:120]
     basis = (
-        watering_item.rationale
+        (watering_item.rationale + style_note).strip()
         if watering_item and watering_item.rationale
         else (
-            f"Estimated from {category} plant category, {environment} placement, "
-            f"{sunlight.replace('_', ' ')} light, and {pot_size} pot size."
+            f"Estimated from {category.replace('_', ' ')} plant category, {environment} placement, "
+            f"{sunlight.replace('_', ' ')} light, and {pot_size} pot size.{style_note}"
         )
     )
 
+    anchor = ensure_utc(last_watered_at) if last_watered_at else utc_now()
+    suggested_next = anchor + timedelta(days=freq_days)
+    if last_watered_at is not None and suggested_next < utc_now():
+        suggested_next = utc_now()
+
+    needs_confirm = (not species or not species.strip()) or watering_style == "not_sure"
+
     return ScheduleEstimateResponse(
-        recommended_frequency_days=max(1, min(90, freq_days)),
+        recommended_frequency_days=freq_days,
         watering_preference=pref_text,
         watering_instructions=(
             watering_item.rationale
@@ -174,9 +201,11 @@ def estimate_initial_watering_plan(
             else "Check topsoil moisture 3–5 cm deep before watering and empty saucer runoff."
         ),
         soil_check_notice=(
-            "Estimated schedule — because actual soil moisture is unknown, always test the top 3–5 cm of soil before watering."
+            "Suggested estimate — because actual soil moisture is unknown, always test the top 3–5 cm of soil before watering."
         ),
         confidence_basis=basis,
+        suggested_next_watering_at=suggested_next,
+        needs_confirmation=needs_confirm,
     )
 
 
@@ -461,6 +490,7 @@ async def create_plant(
 ) -> PlantDetailResponse:
     """Create a plant and its initial recurring watering reminder."""
     user_tz = (user.profile.timezone if user.profile else "UTC") or "UTC"
+    last_watered = ensure_utc(payload.last_watered_at) if payload.last_watered_at else None
     estimated = estimate_initial_watering_plan(
         name=payload.name,
         species=payload.species,
@@ -470,6 +500,8 @@ async def create_plant(
         soil_type=payload.soil_type,
         pot_size=payload.pot_size,
         location_detail=payload.location_detail,
+        watering_style=payload.watering_style,
+        last_watered_at=last_watered,
     )
     resolved_freq = payload.watering_frequency_days or estimated.recommended_frequency_days
     resolved_pref = (
@@ -477,7 +509,6 @@ async def create_plant(
         if payload.watering_preference and len(payload.watering_preference.strip()) >= 2
         else estimated.watering_preference
     )
-    last_watered = ensure_utc(payload.last_watered_at) if payload.last_watered_at else None
 
     plant = Plant(
         user_id=user.id,
@@ -528,8 +559,19 @@ async def update_plant(
     """Update editable details of an owned plant."""
     plant = await get_owned_plant(db, user.id, plant_id)
     updates = payload.model_dump(exclude_unset=True)
+    watering_style = updates.pop("watering_style", None)
+    if watering_style and "watering_preference" not in updates:
+        style_labels = {
+            "frequent": "Frequently watered — keep top soil lightly moist",
+            "moderate": "Moderately watered — water when top 3–5 cm feel dry",
+            "occasional": "Occasionally watered — allow deep dry-down between soakings",
+            "not_sure": "Estimated cadence — check top 3–5 cm of soil before watering",
+        }
+        updates["watering_preference"] = style_labels.get(watering_style, plant.watering_preference)
 
     for field, value in updates.items():
+        if field == "last_watered_at" and value is not None:
+            value = ensure_utc(value)
         setattr(plant, field, value)
 
     if "watering_frequency_days" in updates:
